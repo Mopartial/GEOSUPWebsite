@@ -75,7 +75,7 @@ export default async function AccountPage() {
                   </span>
                 </div>
                 <ul className="mt-3 space-y-2 text-sm text-neutral-700">
-                  {order.items.map((item) => (
+                  {order.items.map((item: (typeof order.items)[number]) => (
                     <li key={item.id} className="flex justify-between">
                       <span>
                         {item.product?.name ?? "Item"} × {item.quantity}
