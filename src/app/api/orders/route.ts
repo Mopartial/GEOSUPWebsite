@@ -39,7 +39,9 @@ export async function POST(request: Request) {
     }
 
     const orderItems = items.map((item) => {
-      const product = products.find((p) => p.id === item.productId)!;
+      const product = products.find(
+        (p: (typeof products)[number]) => p.id === item.productId,
+      )!;
       return {
         productId: product.id,
         quantity: item.quantity,

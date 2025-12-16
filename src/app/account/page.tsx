@@ -1,9 +1,14 @@
 import Link from "next/link";
+import type { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import LogoutButton from "@/components/logout-button";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
+
+type AccountOrder = Prisma.OrderGetPayload<{
+  include: { items: { include: { product: true } } };
+}>;
 
 export default async function AccountPage() {
   const user = await getCurrentUser();
@@ -11,7 +16,7 @@ export default async function AccountPage() {
     redirect("/login?next=/account");
   }
 
-  let orders: Awaited<ReturnType<typeof prisma.order.findMany>> = [];
+  let orders: AccountOrder[] = [];
   let orderError: string | null = null;
 
   try {
