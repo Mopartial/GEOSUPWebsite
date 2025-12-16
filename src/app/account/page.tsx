@@ -56,7 +56,7 @@ export default async function AccountPage() {
           </p>
         ) : (
           <ul className="mt-4 space-y-6">
-            {orders.map((order) => (
+            {orders.map((order: (typeof orders)[number]) => (
               <li
                 key={order.id}
                 className="rounded-xl border border-neutral-100 bg-neutral-50 p-4"
