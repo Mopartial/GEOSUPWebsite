@@ -66,18 +66,13 @@ export async function DELETE(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Check if product has any associated order items
-    const orderItemsCount = await prisma.orderItem.count({
+    // Delete associated order items first, then the product
+    // This gives admin full control over product management
+    await prisma.orderItem.deleteMany({
       where: { productId: id },
     });
 
-    if (orderItemsCount > 0) {
-      return NextResponse.json(
-        { error: "Cannot delete product that has been ordered. Contact support to cancel related orders first." },
-        { status: 400 },
-      );
-    }
-
+    // Now delete the product
     await prisma.product.delete({
       where: { id },
     });

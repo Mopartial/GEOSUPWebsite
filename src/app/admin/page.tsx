@@ -62,7 +62,7 @@ export default function AdminPage() {
   }, [isAdmin]);
 
   const handleDeleteProduct = async (productId: string) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
+    if (!confirm("Are you sure you want to delete this product? This will also remove it from all existing orders.")) return;
 
     try {
       const res = await fetch(`/api/admin/products/${productId}`, {
@@ -373,6 +373,12 @@ export default function AdminPage() {
               <Plus className="h-4 w-4" />
               Add New
             </button>
+          </div>
+
+          <div className="mb-6 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <p className="text-sm text-green-800">
+              <strong>Admin Privileges:</strong> You have full CRUD control over all products. You can create, read, update, and delete any product, even those that have been ordered. Deleting a product will remove it from all existing orders.
+            </p>
           </div>
 
           {loadingProducts ? (
