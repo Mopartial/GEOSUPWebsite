@@ -33,7 +33,7 @@ export default function RootLayout({
       >
         <CartProvider>
           <SiteHeader />
-          {children}
+        {children}
           <CartSidebar />
         </CartProvider>
         <footer className="border-t border-neutral-200 bg-white">

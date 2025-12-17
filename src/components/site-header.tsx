@@ -14,7 +14,9 @@ import {
   ChevronDown,
   Menu,
   X,
-  Package
+  Package,
+  LogOut,
+  Shield
 } from "lucide-react";
 
 type User = {
@@ -34,6 +36,18 @@ export default function SiteHeader() {
       .then((res) => res.json())
       .then((data) => setUser(data.user))
       .catch(() => setUser(null));
+  };
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setDropdownOpen(false);
+      // Refresh the page to update all components
+      window.location.reload();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
   useEffect(() => {
@@ -83,11 +97,6 @@ export default function SiteHeader() {
               </span>
             )}
           </button>
-          {isAdmin && (
-            <Link href="/admin" className="hover:text-black">
-              Admin
-            </Link>
-          )}
           {user ? (
             <div className="relative">
               <button
@@ -105,14 +114,14 @@ export default function SiteHeader() {
                     onClick={() => setDropdownOpen(false)}
                   />
                   <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-neutral-200 bg-white py-2 shadow-lg">
-                      <Link
-                        href="/account"
-                        className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
-                        onClick={() => setDropdownOpen(false)}
-                      >
-                        <Package className="h-4 w-4" />
-                        Orders & Account
-                      </Link>
+                    <Link
+                      href="/account"
+                      className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
+                      onClick={() => setDropdownOpen(false)}
+                    >
+                      <Package className="h-4 w-4" />
+                      Orders & Account
+                    </Link>
                     <Link
                       href="/checkout"
                       className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
@@ -121,6 +130,24 @@ export default function SiteHeader() {
                       <ShoppingCart className="h-4 w-4" />
                       Checkout
                     </Link>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        <Shield className="h-4 w-4" />
+                        Admin Panel
+                      </Link>
+                    )}
+                    <hr className="my-1" />
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center gap-3 px-4 py-2 text-sm w-full text-left hover:bg-neutral-50 hover:text-black"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Logout
+                    </button>
                   </div>
                 </>
               )}

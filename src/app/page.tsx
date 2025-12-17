@@ -87,7 +87,7 @@ export default function Home() {
                 make your dream
               </span>{" "}
               real.
-            </h1>
+          </h1>
             <p className="text-lg text-neutral-600">
               From façades and balustrades to interior partitions, Jiamei manufactures
               architectural glass with clean lines, tight tolerances, and reliable lead
@@ -165,7 +165,7 @@ export default function Home() {
             >
               Login to buy
             </Link>
-          </div>
+        </div>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
@@ -246,7 +246,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-      </div>
+        </div>
     </div>
   );
 }

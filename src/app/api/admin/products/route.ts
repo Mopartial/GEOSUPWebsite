@@ -11,6 +11,28 @@ function ensureAdmin(email: string | null | undefined) {
   return email?.toLowerCase() === adminEmail.toLowerCase();
 }
 
+export async function GET(request: Request) {
+  try {
+    const user = await requireUser();
+
+    if (!ensureAdmin(user.email)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const products = await prisma.product.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json({ products });
+  } catch (error) {
+    console.error("Products fetch error:", error);
+    return NextResponse.json(
+      { error: "Unable to fetch products." },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(request: Request) {
   const user = await requireUser();
 
