@@ -42,16 +42,21 @@ export default async function AccountPage() {
         <LogoutButton />
       </div>
 
-      <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
-          <h2 className="text-xl font-semibold">Orders</h2>
-          <Link
-            href="/"
-            className="text-sm font-medium text-neutral-600 underline-offset-4 hover:underline"
-          >
-            Continue shopping
-          </Link>
-        </div>
+        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
+            <h2 className="text-xl font-semibold">Orders</h2>
+            <Link
+              href="/"
+              className="text-sm font-medium text-neutral-600 underline-offset-4 hover:underline"
+            >
+              Continue shopping
+            </Link>
+          </div>
+          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-sm text-blue-800">
+              <strong>Note:</strong> Orders are permanent records once placed. Unlike your shopping cart (which you can modify anytime), orders cannot be deleted once submitted. Contact support if you need to cancel a pending order.
+            </p>
+          </div>
 
         {orderError ? (
           <p className="mt-4 text-sm text-red-600">{orderError}</p>
@@ -70,6 +75,26 @@ export default async function AccountPage() {
                   <div>
                     <p className="text-sm text-neutral-500">
                       {order.createdAt.toLocaleDateString()} • {order.status}
+                      {order.status === 'PENDING' && (
+                        <span className="ml-2 text-xs text-amber-600 font-medium">
+                          (Awaiting payment/processing)
+                        </span>
+                      )}
+                      {order.status === 'PAID' && (
+                        <span className="ml-2 text-xs text-green-600 font-medium">
+                          (Payment received)
+                        </span>
+                      )}
+                      {order.status === 'SHIPPED' && (
+                        <span className="ml-2 text-xs text-blue-600 font-medium">
+                          (Order shipped)
+                        </span>
+                      )}
+                      {order.status === 'CANCELLED' && (
+                        <span className="ml-2 text-xs text-red-600 font-medium">
+                          (Order cancelled)
+                        </span>
+                      )}
                     </p>
                     <p className="text-base font-semibold">
                       {formatPrice(order.totalCents)}

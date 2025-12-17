@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart-context";
-import { ShoppingBag, ArrowRight, CheckCircle, Eye, Phone } from "lucide-react";
+import { ShoppingBag, ArrowRight, CheckCircle, Eye, Phone, Check } from "lucide-react";
 
 type User = {
   id: string;
@@ -231,6 +231,12 @@ export default function Home() {
                         <span className="flex items-center gap-2">
                           <ShoppingBag className="h-4 w-4" />
                           Add to cart
+                        </span>
+                      )}
+                      {addingToCart.has(product.id) && (
+                        <span className="ml-2 flex items-center gap-1 text-green-600">
+                          <Check className="h-4 w-4" />
+                          Added!
                         </span>
                       )}
                     </button>

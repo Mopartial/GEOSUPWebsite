@@ -32,7 +32,12 @@ export default function CartSidebar() {
         <div className="flex h-full flex-col">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
-            <h2 className="text-lg font-semibold">Your Cart ({cartItemCount})</h2>
+            <div>
+              <h2 className="text-lg font-semibold">Your Cart ({cartItemCount})</h2>
+              {cartItemCount > 0 && (
+                <p className="text-sm text-neutral-600">Total: {formatPrice(cartTotal)}</p>
+              )}
+            </div>
             <button
               onClick={() => setCartSidebarOpen(false)}
               className="text-neutral-500 hover:text-neutral-700"
@@ -135,6 +140,15 @@ export default function CartSidebar() {
               >
                 Proceed to Checkout
               </Link>
+              <button
+                onClick={() => {
+                  clearCart();
+                  setCartSidebarOpen(false);
+                }}
+                className="mt-2 block w-full text-sm text-neutral-600 hover:text-neutral-800 transition-colors"
+              >
+                Clear Cart
+              </button>
             </div>
           )}
         </div>

@@ -13,7 +13,8 @@ import {
   Settings,
   ChevronDown,
   Menu,
-  X
+  X,
+  Package
 } from "lucide-react";
 
 type User = {
@@ -104,14 +105,14 @@ export default function SiteHeader() {
                     onClick={() => setDropdownOpen(false)}
                   />
                   <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-neutral-200 bg-white py-2 shadow-lg">
-                    <Link
-                      href="/account"
-                      className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <User className="h-4 w-4" />
-                      Account
-                    </Link>
+                      <Link
+                        href="/account"
+                        className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        <Package className="h-4 w-4" />
+                        Orders & Account
+                      </Link>
                     <Link
                       href="/checkout"
                       className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"

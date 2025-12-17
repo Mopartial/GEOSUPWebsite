@@ -156,7 +156,8 @@ export default function CheckoutPage() {
 
       const data = await res.json();
       setSuccess(`Order placed! Confirmation: ${data.order.id}`);
-      clearCart();
+      // Note: Cart is kept so users can continue shopping or reorder
+      // clearCart(); // Commented out to keep cart items after order
     });
   };
 
