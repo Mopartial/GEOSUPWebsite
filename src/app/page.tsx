@@ -1,7 +1,16 @@
+"use client";
+
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/utils";
+import { useCart } from "@/lib/cart-context";
+import { ShoppingBag, ArrowRight, CheckCircle, Eye, Phone } from "lucide-react";
+
+type User = {
+  id: string;
+  email: string | null;
+  name: string | null;
+} | null;
 
 type ProductCard = {
   id: string;
@@ -14,52 +23,55 @@ type ProductCard = {
 const fallbackProducts: ProductCard[] = [
   {
     id: "demo-1",
-    name: "Minimalist Hoodie",
-    description: "Soft cotton with a clean, everyday silhouette.",
-    priceCents: 6900,
-    imageUrl:
-      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80&auto=format&fit=crop",
+    name: "Tempered Glass Panel",
+    description: "4mm tempered safety glass, perfect for interior partitions and balustrades.",
+    priceCents: 25000,
+    imageUrl: "/123.avif",
   },
   {
     id: "demo-2",
-    name: "Everyday Sneakers",
-    description: "Lightweight, breathable, and made for daily wear.",
-    priceCents: 8400,
-    imageUrl:
-      "https://images.unsplash.com/photo-1528701800489-20be9ee1e0e2?w=800&q=80&auto=format&fit=crop",
+    name: "Insulated Glass Unit",
+    description: "Double-glazed IGU with low-E coating for energy efficiency.",
+    priceCents: 45000,
+    imageUrl: "/124.jpg",
   },
   {
     id: "demo-3",
-    name: "Work Tote",
-    description: "Durable canvas tote with padded laptop sleeve.",
-    priceCents: 9800,
-    imageUrl:
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80&auto=format&fit=crop",
+    name: "Laminated Safety Glass",
+    description: "Impact-resistant laminated glass for high-security applications.",
+    priceCents: 35000,
+    imageUrl: "/123.avif",
   },
   {
     id: "demo-4",
-    name: "Studio Desk Lamp",
-    description: "Matte finish, warm LED, and flexible arm.",
-    priceCents: 5200,
-    imageUrl:
-      "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=800&q=80&auto=format&fit=crop",
+    name: "Custom Curved Glass",
+    description: "Architectural curved tempered glass for modern designs.",
+    priceCents: 55000,
+    imageUrl: "/124.jpg",
   },
 ];
 
-async function loadProducts(): Promise<ProductCard[]> {
-  try {
-    const products = await prisma.product.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 6,
-    });
-    return products.length ? products : fallbackProducts;
-  } catch {
-    return fallbackProducts;
-  }
-}
+export default function Home() {
+  const [products, setProducts] = useState<ProductCard[]>([]);
+  const [user, setUser] = useState<User>(null);
+  const { addToCart, addingToCart } = useCart();
 
-export default async function Home() {
-  const [products, user] = await Promise.all([loadProducts(), getCurrentUser()]);
+  useEffect(() => {
+    // Load products
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        setProducts(data.products?.length ? data.products : fallbackProducts);
+      })
+      .catch(() => setProducts(fallbackProducts));
+
+    // Load user
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null));
+  }, []);
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-emerald-50 text-neutral-900">
@@ -84,20 +96,24 @@ export default async function Home() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="#products"
-                className="rounded-full bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
+                className="flex items-center gap-2 rounded-full bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
               >
+                <ShoppingBag className="h-4 w-4" />
                 Browse catalog
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href={user ? "/account" : "/login"}
-                className="rounded-full border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-800 transition hover:border-neutral-500"
+                className="flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-800 transition hover:border-neutral-500"
               >
+                <CheckCircle className="h-4 w-4" />
                 {user ? "My orders" : "Login / Register"}
               </Link>
               <Link
                 href="/contact"
-                className="rounded-full border border-transparent px-5 py-3 text-sm font-semibold text-sky-700 underline-offset-4 hover:underline"
+                className="flex items-center gap-2 rounded-full border border-transparent px-5 py-3 text-sm font-semibold text-sky-700 underline-offset-4 hover:underline"
               >
+                <Phone className="h-4 w-4" />
                 Talk to sales
               </Link>
             </div>
@@ -183,8 +199,40 @@ export default async function Home() {
                     <span className="text-base font-semibold">
                       {formatPrice(product.priceCents)}
                     </span>
-                    <button className="rounded-full border border-neutral-200 px-3 py-1 text-xs font-semibold text-neutral-800 transition hover:border-neutral-500">
-                      Add to cart
+                    <button
+                      onClick={() => addToCart(product)}
+                      disabled={addingToCart.has(product.id)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                        addingToCart.has(product.id)
+                          ? "border-green-500 bg-green-50 text-green-700 scale-105"
+                          : "border-neutral-200 text-neutral-800 hover:border-neutral-500"
+                      }`}
+                    >
+                      {addingToCart.has(product.id) ? (
+                        <span className="flex items-center gap-1">
+                          <svg className="h-3 w-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          Added!
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          <ShoppingBag className="h-4 w-4" />
+                          Add to cart
+                        </span>
+                      )}
                     </button>
                   </div>
                 </div>

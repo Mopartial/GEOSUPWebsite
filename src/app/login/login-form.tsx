@@ -43,6 +43,8 @@ export default function LoginForm() {
         return;
       }
 
+      // Trigger header to re-fetch user data
+      window.dispatchEvent(new CustomEvent('userLogin'));
       router.push(next);
     });
   };

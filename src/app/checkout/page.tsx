@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
+import { useCart } from "@/lib/cart-context";
+import { CreditCard, Truck, Check, ArrowLeft, ShoppingBag } from "lucide-react";
+import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 
 type Product = {
   id: string;
@@ -12,20 +15,17 @@ type Product = {
   imageUrl: string | null;
 };
 
-type CartItem = {
-  product: Product;
-  quantity: number;
-};
 
 type PaymentMethod = "card" | "paypal" | "stripe";
 
 export default function CheckoutPage() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<Record<string, CartItem>>({});
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { cart, cartTotal, clearCart, addToCart, updateQuantity, addingToCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [paypalOrderId, setPaypalOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/products")
@@ -35,39 +35,8 @@ export default function CheckoutPage() {
   }, []);
 
   const items = useMemo(() => Object.values(cart), [cart]);
-  const totalCents = items.reduce(
-    (sum, item) => sum + item.product.priceCents * item.quantity,
-    0,
-  );
 
-  const addToCart = (product: Product) => {
-    setCart((prev) => {
-      const existing = prev[product.id];
-      const nextQty = (existing?.quantity ?? 0) + 1;
-      return {
-        ...prev,
-        [product.id]: { product, quantity: nextQty },
-      };
-    });
-    setSuccess(null);
-    setError(null);
-  };
-
-  const updateQty = (productId: string, quantity: number) => {
-    setCart((prev) => {
-      if (quantity <= 0) {
-        const next = { ...prev };
-        delete next[productId];
-        return next;
-      }
-      return {
-        ...prev,
-        [productId]: { ...prev[productId], quantity },
-      };
-    });
-  };
-
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (items.length === 0) {
       setError("Add at least one item before checkout.");
       return;
@@ -75,15 +44,99 @@ export default function CheckoutPage() {
     setError(null);
     setSuccess(null);
 
-    startTransition(async () => {
-      const payload = {
-        items: items.map((item) => ({
-          productId: item.product.id,
-          quantity: item.quantity,
-        })),
-        paymentMethod,
-      };
+    const payload = {
+      items: items.map((item) => ({
+        productId: item.product.id,
+        quantity: item.quantity,
+      })),
+      paymentMethod,
+    };
 
+    // For card payments, create Stripe payment intent
+    if (paymentMethod === "card") {
+      try {
+        const res = await fetch("/api/payments/stripe/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: cartTotal,
+            currency: "usd",
+            paymentMethod,
+          }),
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          setError(data?.error ?? "Failed to initialize payment.");
+          return;
+        }
+
+        const data = await res.json();
+        // For now, we'll handle Stripe payment intents in the next step
+      } catch {
+        setError("Failed to initialize card payment.");
+      }
+      return;
+    }
+
+    // For PayPal, create order
+    if (paymentMethod === "paypal") {
+      try {
+        const res = await fetch("/api/payments/paypal/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: cartTotal,
+            currency: "USD",
+            paymentMethod,
+          }),
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          setError(data?.error ?? "Failed to initialize PayPal payment.");
+          return;
+        }
+
+        const data = await res.json();
+        setPaypalOrderId(data.orderId);
+        // PayPal will redirect to approval URL
+        window.location.href = data.approvalUrl;
+      } catch {
+        setError("Failed to initialize PayPal payment.");
+      }
+      return;
+    }
+
+    // For Stripe (test mode), create order directly
+    if (paymentMethod === "stripe") {
+      try {
+        const res = await fetch("/api/payments/stripe/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: cartTotal,
+            currency: "usd",
+            paymentMethod,
+          }),
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          setError(data?.error ?? "Failed to initialize payment.");
+          return;
+        }
+
+        const data = await res.json();
+        // For now, we'll handle Stripe payment intents in the next step
+      } catch {
+        setError("Failed to initialize Stripe payment.");
+      }
+      return;
+    }
+
+    // Fallback to mock payment for other methods
+    startTransition(async () => {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -103,7 +156,7 @@ export default function CheckoutPage() {
 
       const data = await res.json();
       setSuccess(`Order placed! Confirmation: ${data.order.id}`);
-      setCart({});
+      clearCart();
     });
   };
 
@@ -122,8 +175,9 @@ export default function CheckoutPage() {
           </div>
           <Link
             href="/about"
-            className="text-sm font-medium text-neutral-700 underline-offset-4 hover:underline"
+            className="flex items-center gap-2 text-sm font-medium text-neutral-700 underline-offset-4 hover:underline"
           >
+            <ArrowLeft className="h-4 w-4" />
             About Jiamei
           </Link>
         </div>
@@ -156,9 +210,35 @@ export default function CheckoutPage() {
                     </div>
                     <button
                       onClick={() => addToCart(product)}
-                      className="mt-3 w-full rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold transition hover:border-neutral-500"
+                      disabled={addingToCart.has(product.id)}
+                      className={`mt-3 w-full rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                        addingToCart.has(product.id)
+                          ? "border-green-500 bg-green-50 text-green-700 scale-105"
+                          : "border-neutral-200 hover:border-neutral-500"
+                      }`}
                     >
-                      Add to cart
+                      {addingToCart.has(product.id) ? (
+                        <span className="flex items-center gap-2">
+                          <svg className="h-3 w-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          Added!
+                        </span>
+                      ) : (
+                        "Add to cart"
+                      )}
                     </button>
                   </div>
                 ))}
@@ -174,67 +254,136 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("card")}
-                  className={`rounded-full px-3 py-1 border ${
+                  className={`flex items-center gap-2 rounded-full px-3 py-1 border ${
                     paymentMethod === "card"
                       ? "border-black bg-black text-white"
                       : "border-neutral-200 text-neutral-800"
                   }`}
                 >
+                  <CreditCard className="h-4 w-4" />
                   Card
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("paypal")}
-                  className={`rounded-full px-3 py-1 border ${
+                  className={`flex items-center gap-2 rounded-full px-3 py-1 border ${
                     paymentMethod === "paypal"
                       ? "border-black bg-black text-white"
                       : "border-neutral-200 text-neutral-800"
                   }`}
                 >
+                  <ShoppingBag className="h-4 w-4" />
                   PayPal
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("stripe")}
-                  className={`rounded-full px-3 py-1 border ${
+                  className={`flex items-center gap-2 rounded-full px-3 py-1 border ${
                     paymentMethod === "stripe"
                       ? "border-black bg-black text-white"
                       : "border-neutral-200 text-neutral-800"
                   }`}
                 >
+                  <Check className="h-4 w-4" />
                   Stripe
                 </button>
               </div>
               {paymentMethod === "card" && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                    placeholder="Card number (demo)"
-                    defaultValue="4242 4242 4242 4242"
-                    readOnly
-                  />
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="mt-3 space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <input
                       className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                      placeholder="MM/YY"
-                      defaultValue="12/30"
-                      readOnly
+                      placeholder="Card number"
+                      defaultValue="4242 4242 4242 4242"
                     />
-                    <input
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                      placeholder="CVC"
-                      defaultValue="123"
-                      readOnly
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
+                        placeholder="MM/YY"
+                        defaultValue="12/30"
+                      />
+                      <input
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
+                        placeholder="CVC"
+                        defaultValue="123"
+                      />
+                    </div>
                   </div>
+                  <p className="text-xs text-neutral-500">
+                    Test card: 4242 4242 4242 4242. Payment will be processed via Stripe.
+                  </p>
                 </div>
               )}
-              {paymentMethod !== "card" && (
-                <p className="text-xs text-neutral-500">
-                  {paymentMethod === "paypal"
-                    ? "PayPal is simulated. Configure real PayPal/checkout API to take live payments."
-                    : "Stripe is simulated. Configure Stripe Checkout to take live payments."}
-                </p>
+
+              {paymentMethod === "paypal" && (
+                <div className="mt-3">
+                  {paypalOrderId ? (
+                    <div className="text-center py-4">
+                      <p className="text-sm text-neutral-600 mb-2">
+                        Redirecting to PayPal...
+                      </p>
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-neutral-900 mx-auto"></div>
+                    </div>
+                  ) : (
+                    <PayPalScriptProvider
+                      options={{
+                        clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "",
+                        currency: "USD",
+                      }}
+                      deferLoading={false}
+                    >
+                      <PayPalButtons
+                        createOrder={async () => {
+                          const res = await fetch("/api/payments/paypal/create", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              amount: cartTotal,
+                              currency: "USD",
+                              paymentMethod: "paypal",
+                            }),
+                          });
+                          const data = await res.json();
+                          return data.orderId;
+                        }}
+                        onApprove={async (data) => {
+                          window.location.href = `/api/payments/paypal/capture?token=${data.orderID}`;
+                        }}
+                        onError={(error) => {
+                          console.error("PayPal error:", error);
+                          setError("PayPal payment failed.");
+                        }}
+                      />
+                    </PayPalScriptProvider>
+                  )}
+                </div>
+              )}
+
+              {paymentMethod === "stripe" && (
+                <div className="mt-3 space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input
+                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
+                      placeholder="Card number"
+                      defaultValue="4242 4242 4242 4242"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
+                        placeholder="MM/YY"
+                        defaultValue="12/30"
+                      />
+                      <input
+                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
+                        placeholder="CVC"
+                        defaultValue="123"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-neutral-500">
+                    Test card: 4242 4242 4242 4242. Payment will be processed via Stripe.
+                  </p>
+                </div>
               )}
               <p className="mt-1 text-xs text-neutral-500">
                 All methods currently create a demo order record in the database.
@@ -266,11 +415,11 @@ export default function CheckoutPage() {
                           min={1}
                           className="w-16 rounded border border-neutral-200 px-2 py-1 text-xs"
                           value={quantity}
-                          onChange={(e) => updateQty(product.id, Number(e.target.value))}
+                          onChange={(e) => updateQuantity(product.id, Number(e.target.value))}
                         />
                         <button
                           className="text-xs text-rose-600"
-                          onClick={() => updateQty(product.id, 0)}
+                          onClick={() => updateQuantity(product.id, 0)}
                         >
                           Remove
                         </button>
@@ -281,7 +430,7 @@ export default function CheckoutPage() {
               )}
               <div className="mt-4 flex items-center justify-between text-sm font-semibold">
                 <span>Total</span>
-                <span>{formatPrice(totalCents)}</span>
+                <span>{formatPrice(cartTotal)}</span>
               </div>
               <button
                 onClick={handleCheckout}
