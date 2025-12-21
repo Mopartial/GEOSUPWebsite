@@ -37,8 +37,23 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Stripe payment intent creation error:", error);
+    
+    // Provide more detailed error messages
+    if (error instanceof Error) {
+      if (error.message.includes("Invalid API Key")) {
+        return NextResponse.json(
+          { error: "Stripe API key is invalid. Please check your STRIPE_SECRET_KEY in .env" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json(
+        { error: `Failed to create payment intent: ${error.message}` },
+        { status: 500 }
+      );
+    }
+    
     return NextResponse.json(
-      { error: "Failed to create payment intent" },
+      { error: "Failed to create payment intent. Please check server logs." },
       { status: 500 }
     );
   }

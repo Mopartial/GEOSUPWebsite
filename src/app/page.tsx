@@ -79,19 +79,18 @@ export default function Home() {
         <section className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-6 lg:max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-rose-500">
-              Jiamei Glass
+              Oman horizon 
             </p>
             <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
-              Precision glass to{" "}
+              {" "}
               <span className="bg-gradient-to-r from-sky-500 to-emerald-500 bg-clip-text text-transparent">
-                make your dream
+              Advanced glass technology
               </span>{" "}
-              real.
+              to make your project real.
           </h1>
             <p className="text-lg text-neutral-600">
-              From façades and balustrades to interior partitions, Jiamei manufactures
-              architectural glass with clean lines, tight tolerances, and reliable lead
-              times.
+              From glass to interior partitions, Jiamei manufactures
+              architectural glass 
             </p>
             <div className="flex flex-wrap gap-3">
               <Link

@@ -14,6 +14,7 @@ if (!connectionString) {
   );
 }
 
+
 // Create a shared pg pool and adapter for Prisma 7+
 const pool = new Pool({
   connectionString,

@@ -6,6 +6,9 @@ import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart-context";
 import { CreditCard, Truck, Check, ArrowLeft, ShoppingBag } from "lucide-react";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
+import StripePaymentForm from "@/components/stripe-payment-form";
 
 type Product = {
   id: string;
@@ -18,6 +21,11 @@ type Product = {
 
 type PaymentMethod = "card" | "paypal" | "stripe";
 
+// Initialize Stripe
+const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ""
+);
+
 export default function CheckoutPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +34,10 @@ export default function CheckoutPage() {
   const { cart, cartTotal, clearCart, addToCart, updateQuantity, addingToCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [paypalOrderId, setPaypalOrderId] = useState<string | null>(null);
+  const [stripeClientSecret, setStripeClientSecret] = useState<string | null>(null);
+  const [stripePaymentIntentId, setStripePaymentIntentId] = useState<string | null>(null);
+
+  const items = useMemo(() => Object.values(cart), [cart]);
 
   useEffect(() => {
     fetch("/api/products")
@@ -34,7 +46,41 @@ export default function CheckoutPage() {
       .catch(() => setError("Unable to load products. Refresh and try again."));
   }, []);
 
-  const items = useMemo(() => Object.values(cart), [cart]);
+  // Initialize Stripe payment intent when card/stripe method is selected
+  useEffect(() => {
+    if ((paymentMethod === "card" || paymentMethod === "stripe") && items.length > 0 && cartTotal > 0) {
+      const initializeStripe = async () => {
+        try {
+          const res = await fetch("/api/payments/stripe/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              amount: cartTotal,
+              currency: "usd",
+              paymentMethod,
+            }),
+          });
+
+          if (!res.ok) {
+            const data = await res.json().catch(() => null);
+            setError(data?.error ?? "Failed to initialize payment.");
+            return;
+          }
+
+          const data = await res.json();
+          setStripeClientSecret(data.clientSecret);
+          setStripePaymentIntentId(data.paymentIntentId);
+        } catch (err) {
+          setError("Failed to initialize payment.");
+        }
+      };
+
+      initializeStripe();
+    } else {
+      setStripeClientSecret(null);
+      setStripePaymentIntentId(null);
+    }
+  }, [paymentMethod, items.length, cartTotal]);
 
   const handleCheckout = async () => {
     if (items.length === 0) {
@@ -52,30 +98,9 @@ export default function CheckoutPage() {
       paymentMethod,
     };
 
-    // For card payments, create Stripe payment intent
-    if (paymentMethod === "card") {
-      try {
-        const res = await fetch("/api/payments/stripe/create", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: cartTotal,
-            currency: "usd",
-            paymentMethod,
-          }),
-        });
-
-        if (!res.ok) {
-          const data = await res.json().catch(() => null);
-          setError(data?.error ?? "Failed to initialize payment.");
-          return;
-        }
-
-        const data = await res.json();
-        // For now, we'll handle Stripe payment intents in the next step
-      } catch {
-        setError("Failed to initialize card payment.");
-      }
+    // Card and Stripe payments are handled by the StripePaymentForm component
+    if (paymentMethod === "card" || paymentMethod === "stripe") {
+      // Payment form handles the submission
       return;
     }
 
@@ -108,32 +133,6 @@ export default function CheckoutPage() {
       return;
     }
 
-    // For Stripe (test mode), create order directly
-    if (paymentMethod === "stripe") {
-      try {
-        const res = await fetch("/api/payments/stripe/create", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: cartTotal,
-            currency: "usd",
-            paymentMethod,
-          }),
-        });
-
-        if (!res.ok) {
-          const data = await res.json().catch(() => null);
-          setError(data?.error ?? "Failed to initialize payment.");
-          return;
-        }
-
-        const data = await res.json();
-        // For now, we'll handle Stripe payment intents in the next step
-      } catch {
-        setError("Failed to initialize Stripe payment.");
-      }
-      return;
-    }
 
     // Fallback to mock payment for other methods
     startTransition(async () => {
@@ -290,29 +289,39 @@ export default function CheckoutPage() {
                 </button>
               </div>
               {paymentMethod === "card" && (
-                <div className="mt-3 space-y-3">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <input
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                      placeholder="Card number"
-                      defaultValue="4242 4242 4242 4242"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                        placeholder="MM/YY"
-                        defaultValue="12/30"
+                <div className="mt-3">
+                  {stripeClientSecret ? (
+                    <Elements
+                      stripe={stripePromise}
+                      options={{
+                        clientSecret: stripeClientSecret,
+                        appearance: {
+                          theme: "stripe",
+                        },
+                      }}
+                    >
+                      <StripePaymentForm
+                        clientSecret={stripeClientSecret}
+                        amount={cartTotal}
+                        items={items.map((item) => ({
+                          productId: item.product.id,
+                          quantity: item.quantity,
+                        }))}
+                        onSuccess={(orderId) => {
+                          setSuccess(`Order placed! Confirmation: ${orderId}`);
+                          clearCart();
+                        }}
+                        onError={(err) => setError(err)}
                       />
-                      <input
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                        placeholder="CVC"
-                        defaultValue="123"
-                      />
+                    </Elements>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p className="text-sm text-neutral-600 mb-2">
+                        Initializing payment...
+                      </p>
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-neutral-900 mx-auto"></div>
                     </div>
-                  </div>
-                  <p className="text-xs text-neutral-500">
-                    Test card: 4242 4242 4242 4242. Payment will be processed via Stripe.
-                  </p>
+                  )}
                 </div>
               )}
 
@@ -361,29 +370,39 @@ export default function CheckoutPage() {
               )}
 
               {paymentMethod === "stripe" && (
-                <div className="mt-3 space-y-3">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <input
-                      className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                      placeholder="Card number"
-                      defaultValue="4242 4242 4242 4242"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                        placeholder="MM/YY"
-                        defaultValue="12/30"
+                <div className="mt-3">
+                  {stripeClientSecret ? (
+                    <Elements
+                      stripe={stripePromise}
+                      options={{
+                        clientSecret: stripeClientSecret,
+                        appearance: {
+                          theme: "stripe",
+                        },
+                      }}
+                    >
+                      <StripePaymentForm
+                        clientSecret={stripeClientSecret}
+                        amount={cartTotal}
+                        items={items.map((item) => ({
+                          productId: item.product.id,
+                          quantity: item.quantity,
+                        }))}
+                        onSuccess={(orderId) => {
+                          setSuccess(`Order placed! Confirmation: ${orderId}`);
+                          clearCart();
+                        }}
+                        onError={(err) => setError(err)}
                       />
-                      <input
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm focus:border-neutral-400 focus:outline-none"
-                        placeholder="CVC"
-                        defaultValue="123"
-                      />
+                    </Elements>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p className="text-sm text-neutral-600 mb-2">
+                        Initializing payment...
+                      </p>
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-neutral-900 mx-auto"></div>
                     </div>
-                  </div>
-                  <p className="text-xs text-neutral-500">
-                    Test card: 4242 4242 4242 4242. Payment will be processed via Stripe.
-                  </p>
+                  )}
                 </div>
               )}
               <p className="mt-1 text-xs text-neutral-500">
@@ -433,13 +452,15 @@ export default function CheckoutPage() {
                 <span>Total</span>
                 <span>{formatPrice(cartTotal)}</span>
               </div>
-              <button
-                onClick={handleCheckout}
-                disabled={isPending}
-                className="mt-4 w-full rounded-full bg-black px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60"
-              >
-                {isPending ? "Processing..." : "Complete payment"}
-              </button>
+              {(paymentMethod !== "card" && paymentMethod !== "stripe") && (
+                <button
+                  onClick={handleCheckout}
+                  disabled={isPending}
+                  className="mt-4 w-full rounded-full bg-black px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+                >
+                  {isPending ? "Processing..." : "Complete payment"}
+                </button>
+              )}
               {error && (
                 <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                   {error}

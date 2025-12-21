@@ -28,6 +28,7 @@ type User = {
 export default function SiteHeader() {
   const [user, setUser] = useState<User>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { cart, setCartSidebarOpen } = useCart();
   const cartItemCount = Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
 
@@ -67,30 +68,40 @@ export default function SiteHeader() {
     user?.email?.toLowerCase() === process.env.NEXT_PUBLIC_ADMIN_EMAIL.toLowerCase();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-neutral-200/60 bg-white/80 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo-jiamei.svg" alt="Jiamei Glass" width={150} height={32} />
+    <header className="sticky top-0 z-20 border-b border-neutral-600/60 bg-white backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+        <Link href="/" className="flex items-center gap-2 flex-shrink-0">
+          <Image 
+            src="/logo.png" 
+            alt="Jiamei Glass" 
+            width={120} 
+            height={24}
+            className="h-6 w-auto sm:h-8 sm:w-[150px]"
+            priority
+            loading="eager"
+          />
         </Link>
-        <nav className="flex items-center gap-6 text-sm font-medium text-neutral-600">
+        
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-neutral-600">
           <Link href="/" className="flex items-center gap-2 hover:text-black transition-colors">
             <Home className="h-4 w-4" />
-            Home
+            <span className="hidden lg:inline">Home</span>
           </Link>
           <Link href="/about" className="flex items-center gap-2 hover:text-black transition-colors">
             <Info className="h-4 w-4" />
-            About
+            <span className="hidden lg:inline">About</span>
           </Link>
           <Link href="/contact" className="flex items-center gap-2 hover:text-black transition-colors">
             <Phone className="h-4 w-4" />
-            Contact
+            <span className="hidden lg:inline">Contact</span>
           </Link>
           <button
             onClick={() => setCartSidebarOpen(true)}
             className="relative flex items-center gap-2 hover:text-black transition-colors"
           >
             <ShoppingCart className="h-5 w-5" />
-            <span className="hidden sm:inline">Cart</span>
+            <span className="hidden lg:inline">Cart</span>
             {cartItemCount > 0 && (
               <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white">
                 {cartItemCount}
@@ -101,10 +112,10 @@ export default function SiteHeader() {
             <div className="relative">
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 rounded-full bg-black px-4 py-2 text-white hover:bg-neutral-900"
+                className="flex items-center gap-2 rounded-full bg-black px-3 py-2 text-white hover:bg-neutral-900 text-sm"
               >
                 <User className="h-4 w-4" />
-                <span className="hidden sm:inline">Hi, {user.name ?? "shopper"}</span>
+                <span className="hidden lg:inline">Hi, {user.name ?? "shopper"}</span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
               {dropdownOpen && (
@@ -155,13 +166,125 @@ export default function SiteHeader() {
           ) : (
             <Link
               href="/login"
-              className="rounded-full border border-neutral-200 px-4 py-2 transition hover:border-neutral-400 hover:text-black"
+              className="rounded-full border border-neutral-200 px-3 py-2 text-sm transition hover:border-neutral-400 hover:text-black"
             >
-              Login
+              <span className="hidden lg:inline">Login</span>
+              <User className="h-4 w-4 lg:hidden" />
             </Link>
           )}
         </nav>
+
+        {/* Mobile Navigation */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={() => setCartSidebarOpen(true)}
+            className="relative flex items-center justify-center p-2 text-black hover:text-black transition-colors"
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {cartItemCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white">
+                {cartItemCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="flex items-center justify-center p-2 text-black hover:text-black transition-colors"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Menu Dropdown */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-neutral-200 bg-white">
+          <nav className="mx-auto max-w-6xl px-4 py-4 space-y-2">
+            <Link
+              href="/"
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Home className="h-4 w-4" />
+              Home
+            </Link>
+            <Link
+              href="/about"
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Info className="h-4 w-4" />
+              About
+            </Link>
+            <Link
+              href="/contact"
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Phone className="h-4 w-4" />
+              Contact
+            </Link>
+            {user ? (
+              <>
+                <Link
+                  href="/account"
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <Package className="h-4 w-4" />
+                  Orders & Account
+                </Link>
+                <Link
+                  href="/checkout"
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                  Checkout
+                </Link>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Shield className="h-4 w-4" />
+                    Admin Panel
+                  </Link>
+                )}
+                <hr className="my-2" />
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors w-full text-left"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </button>
+                <div className="px-4 py-2 text-xs text-neutral-500">
+                  Hi, {user.name ?? user.email ?? "shopper"}
+                </div>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <User className="h-4 w-4" />
+                Login / Register
+              </Link>
+            )}
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
