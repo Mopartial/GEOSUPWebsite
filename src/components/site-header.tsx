@@ -72,7 +72,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
         <Link href="/" className="flex items-center gap-2 flex-shrink-0">
           <Image 
-            src="/logo.png" 
+            src="/jiamei rc/logo.png" 
             alt="Jiamei Glass" 
             width={120} 
             height={24}

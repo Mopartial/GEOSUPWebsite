@@ -1,86 +1,183 @@
+import Image from "next/image";
+import { Award, Leaf, Globe, Factory, Users, Target } from "lucide-react";
+
 export const metadata = {
-  title: "About | Jiamei Glass Manufacturing",
+  title: "About | Jiamei Technology Group",
   description:
-    "Learn about Jiamei's precision glass manufacturing, sustainability, and global service.",
+    "Learn about Jiamei Technology Group - Leading manufacturer of energy-saving glass, healthy board products, and premium architectural glass solutions.",
 };
 
 const pillars = [
   {
-    title: "Precision manufacturing",
-    body: "Custom float, tempered, and laminated glass built on ISO-certified lines with inline QA.",
+    icon: Factory,
+    title: "Advanced Manufacturing",
+    body: "State-of-the-art production facilities with ISO-certified quality control systems. Precision manufacturing for energy-saving glass and healthy board products.",
+    color: "blue",
   },
   {
-    title: "Architectural partnerships",
-    body: "Curtain wall, façade, and interior glazing programs delivered with just-in-time logistics.",
+    icon: Award,
+    title: "Premium Quality",
+    body: "Rigorous quality standards ensuring superior performance, durability, and environmental compliance across all product lines.",
+    color: "emerald",
   },
   {
-    title: "Sustainability",
-    body: "Electric furnaces, recycled cullet, and closed-loop water reuse to cut embodied carbon.",
+    icon: Leaf,
+    title: "Sustainability Focus",
+    body: "Eco-friendly production processes with emphasis on energy efficiency, waste reduction, and sustainable material sourcing.",
+    color: "green",
   },
   {
-    title: "Global support",
-    body: "Engineering assistance, shop drawings, and post-installation service across regions.",
+    icon: Globe,
+    title: "Global Presence",
+    body: "Serving customers worldwide with reliable logistics, technical support, and after-sales service across multiple regions.",
+    color: "purple",
   },
+  {
+    icon: Users,
+    title: "Expert Team",
+    body: "Dedicated professionals with extensive experience in glass technology, product development, and customer service.",
+    color: "rose",
+  },
+  {
+    icon: Target,
+    title: "Innovation Driven",
+    body: "Continuous research and development to deliver cutting-edge solutions that meet evolving market demands and industry standards.",
+    color: "orange",
+  },
+];
+
+const capabilities = [
+  "Energy-Saving Glass Manufacturing",
+  "Healthy Board Products",
+  "Tempered Safety Glass",
+  "Laminated Glass Solutions",
+  "Low-E Coated Glass",
+  "Custom Architectural Glass",
+  "CNC Edge Finishing",
+  "IGU Assembly",
 ];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-neutral-50 text-neutral-900">
-      <div className="mx-auto max-w-5xl px-6 py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-rose-500">
-          About Jiamei
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">
-          Glass manufacturing for modern architecture and premium products.
-        </h1>
-        <p className="mt-4 max-w-3xl text-lg text-neutral-600">
-          Jiamei blends precision equipment with sustainable operations to deliver glass that
-          performs, looks exceptional, and arrives on schedule. From architectural façades to
-          specialty interior programs, we support builders, designers, and OEM partners end to
-          end.
-        </p>
-
-        <div className="mt-8 grid gap-8 md:grid-cols-[1.1fr_1fr]">
-          <div className="grid gap-6 sm:grid-cols-2">
-          {pillars.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
-            >
-              <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-neutral-600">{item.body}</p>
+    <div className="min-h-screen bg-white text-neutral-900">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-emerald-50 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div className="space-y-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.35em] text-blue-600">
+                About Jiamei Technology Group
+              </p>
+              <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
+                Making Your Dreams Come True with{" "}
+                <span className="bg-gradient-to-r from-blue-600 to-emerald-600 bg-clip-text text-transparent">
+                  Innovative Glass Technology
+                </span>
+              </h1>
+              <p className="text-lg text-neutral-600">
+                Jiamei Technology Group is a leading manufacturer specializing in energy-saving glass, 
+                healthy board products, and premium architectural glass solutions. With cutting-edge 
+                technology and sustainable practices, we deliver exceptional quality products that 
+                meet the highest industry standards.
+              </p>
+              <p className="text-lg text-neutral-600">
+                Our commitment to innovation, quality, and customer satisfaction has established us 
+                as a trusted partner for architects, builders, and manufacturers worldwide.
+              </p>
             </div>
-          ))}
-        </div>
-          <div className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-md">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/124.jpg"
-              alt="Jiamei glass panels in production"
-              className="h-56 w-full object-cover"
-            />
-            <div className="px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-500">
-                Jiamei — make your dream
-              </p>
-              <p className="mt-1 text-xs text-neutral-600">
-                Precision cutting, tempering, and lamination lines built for consistent quality.
-              </p>
+            <div className="relative">
+              <div className="overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
+                <Image
+                  src="/jiamei rc/佳美科技集团介绍英文版）_page_02.png"
+                  alt="Jiamei Technology Group - Company Overview"
+                  width={600}
+                  height={400}
+                  className="h-full w-full object-cover"
+                  priority
+                />
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="mt-12 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-semibold">Capabilities snapshot</h2>
-          <ul className="mt-3 space-y-2 text-sm text-neutral-700">
-            <li>• Float, tempered, laminated, and low-E coatings</li>
-            <li>• CNC edge finishing, drilling, and silk-screen printing</li>
-            <li>• IGU assembly with warm-edge spacers and argon fill</li>
-            <li>• Custom packaging and export-ready logistics</li>
-          </ul>
+      {/* Core Values */}
+      <section className="bg-neutral-50 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">
+              Our Values
+            </p>
+            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">What Drives Us</h2>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {pillars.map((item) => {
+              const Icon = item.icon;
+              const colorClasses = {
+                blue: "bg-blue-100 text-blue-600",
+                emerald: "bg-emerald-100 text-emerald-600",
+                green: "bg-green-100 text-green-600",
+                purple: "bg-purple-100 text-purple-600",
+                rose: "bg-rose-100 text-rose-600",
+                orange: "bg-orange-100 text-orange-600",
+              };
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm transition hover:shadow-md"
+                >
+                  <div className={`inline-flex rounded-lg p-3 ${colorClasses[item.color as keyof typeof colorClasses]}`}>
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-4 text-xl font-bold">{item.title}</h3>
+                  <p className="mt-2 text-sm text-neutral-600">{item.body}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Capabilities */}
+      <section className="py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="rounded-3xl border-2 border-blue-100 bg-gradient-to-br from-blue-50 to-emerald-50 p-8 md:p-12">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div>
+                <h2 className="text-3xl font-bold">Our Capabilities</h2>
+                <p className="mt-4 text-lg text-neutral-600">
+                  Comprehensive manufacturing capabilities covering the entire spectrum of glass 
+                  products and solutions for modern architecture and construction.
+                </p>
+              </div>
+              <div>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {capabilities.map((capability) => (
+                    <li key={capability} className="flex items-center gap-2 text-neutral-700">
+                      <div className="h-2 w-2 rounded-full bg-blue-600" />
+                      {capability}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Mission Statement */}
+      <section className="bg-gradient-to-r from-blue-600 to-emerald-600 py-16">
+        <div className="mx-auto max-w-4xl px-6 text-center text-white">
+          <h2 className="text-3xl font-bold sm:text-4xl">Our Mission</h2>
+          <p className="mt-6 text-lg opacity-90">
+            To provide innovative, high-quality glass solutions that enhance architectural beauty, 
+            improve energy efficiency, and contribute to sustainable building practices worldwide.
+          </p>
+          <p className="mt-4 text-xl font-semibold">
+            Jiamei — <span className="italic">Make Your Dream</span>
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
-

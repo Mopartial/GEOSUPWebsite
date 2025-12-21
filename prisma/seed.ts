@@ -4,32 +4,52 @@ import prisma from "../src/lib/prisma";
 async function main() {
   const products = [
     {
-      name: "Minimalist Hoodie",
-      description: "Soft organic cotton with a clean silhouette.",
-      priceCents: 6900,
-      imageUrl:
-        "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80&auto=format&fit=crop",
+      name: "Energy-Saving Glass",
+      description: "Advanced low-E coated glass for superior thermal insulation and energy efficiency. Perfect for modern architectural applications.",
+      priceCents: 45000,
+      imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_01.png",
     },
     {
-      name: "Everyday Sneakers",
-      description: "Lightweight, breathable, and made for daily wear.",
-      priceCents: 8400,
-      imageUrl:
-        "https://images.unsplash.com/photo-1528701800489-20be9ee1e0e2?w=800&q=80&auto=format&fit=crop",
+      name: "Healthy Board Products",
+      description: "Premium health board materials with superior quality and environmental standards. Safe and sustainable for interior applications.",
+      priceCents: 35000,
+      imageUrl: "/jiamei rc/佳美健康板材产品手册2022_page_01.png",
     },
     {
-      name: "Work Tote",
-      description: "Durable canvas tote with padded laptop sleeve.",
-      priceCents: 9800,
-      imageUrl:
-        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80&auto=format&fit=crop",
+      name: "Tempered Safety Glass",
+      description: "High-strength tempered glass perfect for architectural and safety applications. Meets international safety standards.",
+      priceCents: 28000,
+      imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_02.png",
     },
     {
-      name: "Studio Desk Lamp",
-      description: "Matte finish, warm LED, and flexible arm.",
-      priceCents: 5200,
-      imageUrl:
-        "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=800&q=80&auto=format&fit=crop",
+      name: "Laminated Glass",
+      description: "Impact-resistant laminated glass for enhanced security and sound insulation. Ideal for high-security applications.",
+      priceCents: 52000,
+      imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_03.png",
+    },
+    {
+      name: "Low-E Coated Glass",
+      description: "Energy-efficient low-emissivity coated glass that reduces heat transfer and improves building energy performance.",
+      priceCents: 48000,
+      imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_04.png",
+    },
+    {
+      name: "Insulated Glass Unit (IGU)",
+      description: "Double-glazed insulated glass units with argon fill for maximum thermal and acoustic performance.",
+      priceCents: 65000,
+      imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_05.png",
+    },
+    {
+      name: "Custom Architectural Glass",
+      description: "Bespoke architectural glass solutions tailored to your specific project requirements and design specifications.",
+      priceCents: 75000,
+      imageUrl: "/jiamei rc/佳美科技集团介绍英文版）_page_10.png",
+    },
+    {
+      name: "Curtain Wall Glass",
+      description: "Premium curtain wall glass systems for modern building facades. High-performance and aesthetically pleasing.",
+      priceCents: 85000,
+      imageUrl: "/jiamei rc/佳美科技集团介绍英文版）_page_15.png",
     },
   ];
 
@@ -49,4 +69,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

@@ -11,6 +11,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:users": "tsx prisma/list-users.ts",
+    "db:products": "tsx prisma/list-products.ts",
+    "db:cleanup": "tsx prisma/cleanup.ts",
     "prisma:generate": "prisma generate"
   },
   "dependencies": {
