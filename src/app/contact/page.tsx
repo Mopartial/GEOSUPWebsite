@@ -198,7 +198,7 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-neutral-900">Address</h3>
                     <p className="mt-1 text-sm text-neutral-700">
-                      Jiamei Technology Group<br />
+                      Horizon Technology Group<br />
                       Industrial Zone<br />
                       Shenzhen, China
                     </p>
@@ -228,7 +228,7 @@ export default function ContactPage() {
               </div>
 
               <div className="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 p-6 text-white">
-                <p className="text-sm font-semibold">Jiamei Technology Group</p>
+                <p className="text-sm font-semibold">Horizon Technology Group</p>
                 <p className="mt-1 text-xs opacity-90 italic">
                   Make Your Dream Come True
                 </p>

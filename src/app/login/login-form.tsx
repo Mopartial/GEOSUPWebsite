@@ -54,7 +54,7 @@ export default function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-lg">
         <div className="mb-6 space-y-2 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">
-            Jiamei Shop
+            Horizon Shop
           </p>
           <h1 className="text-2xl font-semibold text-neutral-900">{heading}</h1>
           <p className="text-sm text-neutral-600">

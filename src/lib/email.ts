@@ -42,13 +42,13 @@ export async function sendMail(options: MailOptions) {
 
 export async function sendWelcomeEmail(to: string, name?: string | null) {
   const safeName = name?.trim() || "there";
-  const subject = "Welcome to Jiamei Glass";
-  const html = `<p>Hi ${safeName},</p><p>Welcome to Jiamei Glass. Your account is ready—log in anytime to browse and place orders.</p>`;
+  const subject = "Welcome to Horizon Glass";
+  const html = `<p>Hi ${safeName},</p><p>Welcome to Horizon Glass. Your account is ready—log in anytime to browse and place orders.</p>`;
   return sendMail({ to, subject, html });
 }
 
 export async function sendOrderReceipt(to: string, orderId: string, totalCents: number) {
-  const subject = `Your Jiamei order ${orderId}`;
+  const subject = `Your Horizon order ${orderId}`;
   const total = (totalCents / 100).toFixed(2);
   const html = `<p>Thanks for your order!</p><p>Order ID: <strong>${orderId}</strong><br />Total: <strong>$${total}</strong></p>`;
   return sendMail({ to, subject, html });
@@ -57,8 +57,8 @@ export async function sendOrderReceipt(to: string, orderId: string, totalCents: 
 export async function sendVerificationEmail(to: string, token: string) {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const verifyUrl = `${baseUrl}/api/auth/verify?token=${encodeURIComponent(token)}`;
-  const subject = "Verify your Jiamei account";
-  const html = `<p>Confirm your email to start using Jiamei.</p><p><a href="${verifyUrl}">Click here to verify your email</a>.</p>`;
+  const subject = "Verify your Horizon account";
+  const html = `<p>Confirm your email to start using Horizon.</p><p><a href="${verifyUrl}">Click here to verify your email</a>.</p>`;
   return sendMail({ to, subject, html });
 }
 

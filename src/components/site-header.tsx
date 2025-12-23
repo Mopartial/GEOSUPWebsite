@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-context";
@@ -70,16 +69,40 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-neutral-600/60 bg-white backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
-        <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-          <Image 
-            src="/jiamei rc/logo.png" 
-            alt="Jiamei Glass" 
-            width={120} 
-            height={24}
-            className="h-6 w-auto sm:h-8 sm:w-[150px]"
-            priority
-            loading="eager"
-          />
+        <Link href="/" className="flex items-center gap-0 flex-shrink-0">
+          <span className="font-bold text-lg sm:text-xl" style={{
+            background: 'linear-gradient(90deg, #1a365d 0%, #2b6cb0 30%, #3182ce 70%, #2c5282 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}>Hori</span>
+          <svg
+            width="80"
+            height="36"
+            viewBox="0 0 80 36"
+            className="h-6 w-auto sm:h-8 sm:w-[80px]"
+            aria-labelledby="horizon-title"
+          >
+            <title id="horizon-title">Horizon</title>
+            <defs>
+              <linearGradient id="horizonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#1a365d"/>
+                <stop offset="30%" stopColor="#2b6cb0"/>
+                <stop offset="70%" stopColor="#3182ce"/>
+                <stop offset="100%" stopColor="#2c5282"/>
+              </linearGradient>
+            </defs>
+
+            {/* Z */}
+            <path d="M4 6 L12 6 L4 30 L12 30" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+            <path d="M6 18 L10 18" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round"/>
+
+            {/* O */}
+            <ellipse cx="24" cy="18" rx="6" ry="6" stroke="url(#horizonGradient)" strokeWidth="3" fill="none"/>
+
+            {/* N */}
+            <path d="M36 6 L36 30 M36 6 L46 30 M46 6 L46 30" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
         </Link>
         
         {/* Desktop Navigation */}

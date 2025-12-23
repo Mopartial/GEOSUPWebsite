@@ -2,9 +2,9 @@ import Image from "next/image";
 import { Award, Leaf, Globe, Factory, Users, Target } from "lucide-react";
 
 export const metadata = {
-  title: "About | Jiamei Technology Group",
+  title: "About | Horizon Technology Group",
   description:
-    "Learn about Jiamei Technology Group - Leading manufacturer of energy-saving glass, healthy board products, and premium architectural glass solutions.",
+    "Learn about Horizon Technology Group - Leading manufacturer of energy-saving glass, healthy board products, and premium architectural glass solutions.",
 };
 
 const pillars = [
@@ -66,7 +66,7 @@ export default function AboutPage() {
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div className="space-y-6">
               <p className="text-sm font-semibold uppercase tracking-[0.35em] text-blue-600">
-                About Jiamei Technology Group
+                About Horizon Technology Group
               </p>
               <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
                 Making Your Dreams Come True with{" "}
@@ -75,7 +75,7 @@ export default function AboutPage() {
                 </span>
               </h1>
               <p className="text-lg text-neutral-600">
-                Jiamei Technology Group is a leading manufacturer specializing in energy-saving glass, 
+                Horizon Technology Group is a leading manufacturer specializing in energy-saving glass, 
                 healthy board products, and premium architectural glass solutions. With cutting-edge 
                 technology and sustainable practices, we deliver exceptional quality products that 
                 meet the highest industry standards.
@@ -89,7 +89,7 @@ export default function AboutPage() {
               <div className="overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
                 <Image
                   src="/jiamei rc/佳美科技集团介绍英文版）_page_02.png"
-                  alt="Jiamei Technology Group - Company Overview"
+                  alt="Horizon Technology Group - Company Overview"
                   width={600}
                   height={400}
                   className="h-full w-full object-cover"
@@ -174,7 +174,7 @@ export default function AboutPage() {
             improve energy efficiency, and contribute to sustainable building practices worldwide.
           </p>
           <p className="mt-4 text-xl font-semibold">
-            Jiamei — <span className="italic">Make Your Dream</span>
+            Horizon — <span className="italic">Make Your Dream</span>
           </p>
         </div>
       </section>

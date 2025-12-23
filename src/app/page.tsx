@@ -82,7 +82,7 @@ export default function Home() {
             <div className="space-y-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700">
                 <p className="h-3 w-3" />
-                Jiamei Technology Group
+                Horizon Technology Group
               </div>
               <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
                 Advanced{" "}
@@ -156,7 +156,7 @@ export default function Home() {
               <div className="relative overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
                 <Image
                   src="/jiamei rc/佳美健康板材产品手册2022_page_04.png"
-                  alt="Jiamei Technology Group - Advanced Glass Solutions"
+                  alt="Horizon Technology Group - Advanced Glass Solutions"
                   width={600}
                   height={600}
                   className="h-full w-full object-cover"
