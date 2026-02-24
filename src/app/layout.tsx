@@ -16,9 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Horizon Shop | Next.js + Prisma commerce starter",
+  title: "GEOSUP",
   description:
-    "A small ecommerce starter built with Next.js App Router, Prisma, and PostgreSQL with JWT auth.",
+    "",
+  icons: {
+    icon: "/favicon.png", // tab icon
+  },
 };
 
 export default function RootLayout({
@@ -39,12 +42,12 @@ export default function RootLayout({
         <footer className="border-t border-neutral-200 bg-white">
           <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-xs text-neutral-600 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              Horizon Glass — <span className="italic">make your dream</span>.
+              Geosup  — <span className="italic">Navigate the Future</span>.
             </p>
             <p className="space-x-4">
-              <span>sales@jiameiglass.com</span>
+              <span>info@geosup.ir</span>
               <span>·</span>
-              <span>+1 (555) 012-4567</span>
+              <span>+98 (21) 88008837</span>
             </p>
           </div>
         </footer>

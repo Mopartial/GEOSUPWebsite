@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useCart } from "@/lib/cart-context";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
-  ShoppingCart,
   User,
   Home,
-  Info,
+  Puzzle,
+  Building2,
   Phone,
   Settings,
   ChevronDown,
@@ -25,11 +25,14 @@ type User = {
 } | null;
 
 export default function SiteHeader() {
+  const pathname = usePathname();
   const [user, setUser] = useState<User>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeMegaMenu, setActiveMegaMenu] = useState<"solutions" | "company" | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { cart, setCartSidebarOpen } = useCart();
-  const cartItemCount = Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
+  const [mobileSolutionOpen, setMobileSolutionOpen] = useState(false);
+  const [mobileCompanyOpen, setMobileCompanyOpen] = useState(false);
+  const megaMenuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchUser = () => {
     fetch("/api/auth/me")
@@ -43,22 +46,41 @@ export default function SiteHeader() {
       await fetch("/api/auth/logout", { method: "POST" });
       setUser(null);
       setDropdownOpen(false);
-      // Refresh the page to update all components
       window.location.reload();
     } catch (error) {
       console.error("Logout failed:", error);
     }
   };
 
+  const clearMegaMenuCloseTimer = () => {
+    if (megaMenuCloseTimerRef.current) {
+      clearTimeout(megaMenuCloseTimerRef.current);
+      megaMenuCloseTimerRef.current = null;
+    }
+  };
+
+  const openMegaMenu = (menu: "solutions" | "company" | null) => {
+    clearMegaMenuCloseTimer();
+    setActiveMegaMenu(menu);
+  };
+
+  const scheduleMegaMenuClose = () => {
+    clearMegaMenuCloseTimer();
+    megaMenuCloseTimerRef.current = setTimeout(() => {
+      setActiveMegaMenu(null);
+      megaMenuCloseTimerRef.current = null;
+    }, 200);
+  };
+
   useEffect(() => {
     fetchUser();
 
-    // Listen for login events
     const handleLogin = () => fetchUser();
     window.addEventListener('userLogin', handleLogin);
 
     return () => {
       window.removeEventListener('userLogin', handleLogin);
+      clearMegaMenuCloseTimer();
     };
   }, []);
 
@@ -66,79 +88,76 @@ export default function SiteHeader() {
     process.env.NEXT_PUBLIC_ADMIN_EMAIL &&
     user?.email?.toLowerCase() === process.env.NEXT_PUBLIC_ADMIN_EMAIL.toLowerCase();
 
+  const isDropdownItemActive = (href: string) => pathname === href;
+  const desktopDropdownItemClass = (href: string) =>
+    `block rounded-lg px-3 py-2 transition-colors ${isDropdownItemActive(href) ? "bg-blue-50" : "hover:bg-neutral-50"}`;
+  const desktopDropdownTitleClass = (href: string) =>
+    `text-sm font-medium ${isDropdownItemActive(href) ? "text-blue-600" : "text-neutral-900"}`;
+  const desktopDropdownDescriptionClass = (href: string) =>
+    `mt-0.5 text-xs ${isDropdownItemActive(href) ? "text-blue-500" : "text-neutral-500"}`;
+  const mobileDropdownItemClass = (href: string) =>
+    `block rounded-md px-4 py-2 text-sm transition-colors ${
+      isDropdownItemActive(href) ? "bg-blue-50 text-blue-600" : "text-neutral-600 hover:bg-neutral-50 hover:text-blue-600"
+    }`;
+
   return (
     <header className="sticky top-0 z-20 border-b border-neutral-600/60 bg-white backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+        {/* Logo */}
         <Link href="/" className="flex items-center gap-0 flex-shrink-0">
-          <span className="font-bold text-lg sm:text-xl" style={{
-            background: 'linear-gradient(90deg, #1a365d 0%, #2b6cb0 30%, #3182ce 70%, #2c5282 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>Hori</span>
-          <svg
-            width="80"
-            height="36"
-            viewBox="0 0 80 36"
-            className="h-6 w-auto sm:h-8 sm:w-[80px]"
-            aria-labelledby="horizon-title"
-          >
-            <title id="horizon-title">Horizon</title>
-            <defs>
-              <linearGradient id="horizonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#1a365d"/>
-                <stop offset="30%" stopColor="#2b6cb0"/>
-                <stop offset="70%" stopColor="#3182ce"/>
-                <stop offset="100%" stopColor="#2c5282"/>
-              </linearGradient>
-            </defs>
-
-            {/* Z */}
-            <path d="M4 6 L12 6 L4 30 L12 30" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-            <path d="M6 18 L10 18" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round"/>
-
-            {/* O */}
-            <ellipse cx="24" cy="18" rx="6" ry="6" stroke="url(#horizonGradient)" strokeWidth="3" fill="none"/>
-
-            {/* N */}
-            <path d="M36 6 L36 30 M36 6 L46 30 M46 6 L46 30" stroke="url(#horizonGradient)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+          <img
+            src="/logo.jpg"
+            alt="My Logo"
+            className="h-12 w-auto"
+          />
         </Link>
         
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-neutral-600">
-          <Link href="/" className="flex items-center gap-2 hover:text-black transition-colors">
+        <nav
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-neutral-600"
+          onMouseLeave={scheduleMegaMenuClose}
+        >
+          <Link
+            href="/"
+            onMouseEnter={() => openMegaMenu(null)}
+            className="flex items-center gap-2 hover:text-black transition-colors"
+          >
             <Home className="h-4 w-4" />
             <span className="hidden lg:inline">Home</span>
           </Link>
-          <Link href="/about" className="flex items-center gap-2 hover:text-black transition-colors">
-            <Info className="h-4 w-4" />
-            <span className="hidden lg:inline">About</span>
+          <Link
+            href="/solution"
+            onMouseEnter={() => openMegaMenu("solutions")}
+            className={`flex items-center gap-2 transition-colors ${activeMegaMenu === "solutions" ? "text-blue-600" : "hover:text-blue-600"}`}
+          >
+            <Puzzle className="h-4 w-4" />
+            <span className="hidden lg:inline">Solutions</span>
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${activeMegaMenu === "solutions" ? "rotate-180" : ""}`} />
           </Link>
-          <Link href="/contact" className="flex items-center gap-2 hover:text-black transition-colors">
+          <Link
+            href="/about"
+            onMouseEnter={() => openMegaMenu("company")}
+            className={`flex items-center gap-2 transition-colors ${activeMegaMenu === "company" ? "text-blue-600" : "hover:text-blue-600"}`}
+          >
+            <Building2 className="h-4 w-4" />
+            <span className="hidden lg:inline">Company</span>
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${activeMegaMenu === "company" ? "rotate-180" : ""}`} />
+          </Link>
+          <Link
+            href="/contact"
+            onMouseEnter={() => openMegaMenu(null)}
+            className="flex items-center gap-2 hover:text-black transition-colors"
+          >
             <Phone className="h-4 w-4" />
             <span className="hidden lg:inline">Contact</span>
           </Link>
-          <button
-            onClick={() => setCartSidebarOpen(true)}
-            className="relative flex items-center gap-2 hover:text-black transition-colors"
-          >
-            <ShoppingCart className="h-5 w-5" />
-            <span className="hidden lg:inline">Cart</span>
-            {cartItemCount > 0 && (
-              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white">
-                {cartItemCount}
-              </span>
-            )}
-          </button>
           {user ? (
-            <div className="relative">
+            <div className="relative" onMouseEnter={() => openMegaMenu(null)}>
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center gap-2 rounded-full bg-black px-3 py-2 text-white hover:bg-neutral-900 text-sm"
               >
                 <User className="h-4 w-4" />
-                <span className="hidden lg:inline">Hi, {user.name ?? "shopper"}</span>
                 <ChevronDown className={`h-4 w-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
               </button>
               {dropdownOpen && (
@@ -155,14 +174,6 @@ export default function SiteHeader() {
                     >
                       <Package className="h-4 w-4" />
                       Orders & Account
-                    </Link>
-                    <Link
-                      href="/checkout"
-                      className="flex items-center gap-3 px-4 py-2 text-sm hover:bg-neutral-50 hover:text-black"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <ShoppingCart className="h-4 w-4" />
-                      Checkout
                     </Link>
                     {isAdmin && (
                       <Link
@@ -186,48 +197,140 @@ export default function SiteHeader() {
                 </>
               )}
             </div>
-          ) : (
-            <Link
-              href="/login"
-              className="rounded-full border border-neutral-200 px-3 py-2 text-sm transition hover:border-neutral-400 hover:text-black"
-            >
-              <span className="hidden lg:inline">Login</span>
-              <User className="h-4 w-4 lg:hidden" />
-            </Link>
-          )}
+          ) : null}
         </nav>
 
         {/* Mobile Navigation */}
         <div className="flex md:hidden items-center gap-2">
           <button
-            onClick={() => setCartSidebarOpen(true)}
-            className="relative flex items-center justify-center p-2 text-black hover:text-black transition-colors"
-          >
-            <ShoppingCart className="h-5 w-5" />
-            {cartItemCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white">
-                {cartItemCount}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="flex items-center justify-center p-2 text-black hover:text-black transition-colors"
+            onClick={() => {
+              const nextOpen = !mobileMenuOpen;
+              setMobileMenuOpen(nextOpen);
+              if (!nextOpen) {
+                setMobileSolutionOpen(false);
+                setMobileCompanyOpen(false);
+              }
+            }}
+            className="flex items-center justify-center rounded-lg p-2 text-black transition-all duration-200 hover:bg-neutral-100 active:scale-95"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5 transition-transform duration-200" />
             ) : (
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5 transition-transform duration-200" />
             )}
           </button>
         </div>
       </div>
+      <div
+        onMouseEnter={clearMegaMenuCloseTimer}
+        onMouseLeave={scheduleMegaMenuClose}
+        className={`absolute left-0 right-0 top-full z-30 hidden md:block transition-all duration-200 ${activeMegaMenu ? "pointer-events-auto opacity-100 translate-y-0" : "pointer-events-none opacity-0 -translate-y-1"}`}
+      >
+        <div className="w-full border-y border-neutral-200 bg-white shadow-[0_18px_40px_-22px_rgba(0,0,0,0.35)]">
+          <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+            {activeMegaMenu === "solutions" ? (
+              <div className="grid grid-cols-3 gap-8">
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">Platform</p>
+                  <div className="space-y-1">
+                    <Link href="/solution/feature-1" className={desktopDropdownItemClass("/solution/feature-1")}>
+                      <p className={desktopDropdownTitleClass("/solution/feature-1")}>Core Features</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/feature-1")}>Key capabilities to run daily operations.</p>
+                    </Link>
+                    <Link href="/solution/feature-2" className={desktopDropdownItemClass("/solution/feature-2")}>
+                      <p className={desktopDropdownTitleClass("/solution/feature-2")}>Automation</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/feature-2")}>Automate routine workflows and approvals.</p>
+                    </Link>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">Use Cases</p>
+                  <div className="space-y-1">
+                    <Link href="/solution/feature-3" className={desktopDropdownItemClass("/solution/feature-3")}>
+                      <p className={desktopDropdownTitleClass("/solution/feature-3")}>Industry Solutions</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/feature-3")}>Prebuilt setups tailored for specific sectors.</p>
+                    </Link>
+                    <Link href="/solution/demo" className={desktopDropdownItemClass("/solution/demo")}>
+                      <p className={desktopDropdownTitleClass("/solution/demo")}>Request Demo</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/demo")}>Explore the product with a guided walkthrough.</p>
+                    </Link>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">Resources</p>
+                  <div className="space-y-1">
+                    <Link href="/solution/pricing" className={desktopDropdownItemClass("/solution/pricing")}>
+                      <p className={desktopDropdownTitleClass("/solution/pricing")}>Pricing</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/pricing")}>Plans built for small teams to enterprises.</p>
+                    </Link>
+                    <Link href="/solution/docs" className={desktopDropdownItemClass("/solution/docs")}>
+                      <p className={desktopDropdownTitleClass("/solution/docs")}>Documentation</p>
+                      <p className={desktopDropdownDescriptionClass("/solution/docs")}>Guides and references for setup and usage.</p>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-8">
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">About Us</p>
+                  <div className="space-y-1">
+                    <Link href="/about" className={desktopDropdownItemClass("/about")}>
+                      <p className={desktopDropdownTitleClass("/about")}>Who we are</p>
+                      <p className={desktopDropdownDescriptionClass("/about")}>Exploring Knowledge Shaping the Future</p>
+                    </Link>
+                    <Link href="/about/team" className={desktopDropdownItemClass("/about/team")}>
+                      <p className={desktopDropdownTitleClass("/about/team")}>What we do</p>
+                      <p className={desktopDropdownDescriptionClass("/about/team")}>Meet the people building and supporting the product.</p>
+                    </Link>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">Company</p>
+                  <div className="space-y-1">
+                    <Link href="/about/careers" className={desktopDropdownItemClass("/about/careers")}>
+                      <p className={desktopDropdownTitleClass("/about/careers")}>Careers</p>
+                      <p className={desktopDropdownDescriptionClass("/about/careers")}>Join us and help build the next chapter.</p>
+                    </Link>
+                    <Link href="/contact" className={desktopDropdownItemClass("/contact")}>
+                      <p className={desktopDropdownTitleClass("/contact")}>Contact</p>
+                      <p className={desktopDropdownDescriptionClass("/contact")}>Talk to our team for support or partnerships.</p>
+                    </Link>
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">News</p>
+                  <div className="space-y-1">
+                    <Link href="/about/press" className={desktopDropdownItemClass("/about/press")}>
+                      <p className={desktopDropdownTitleClass("/about/press")}>Press</p>
+                      <p className={desktopDropdownDescriptionClass("/about/press")}>Latest announcements and brand updates.</p>
+                    </Link>
+                    <Link href="/about/partners" className={desktopDropdownItemClass("/about/partners")}>
+                      <p className={desktopDropdownTitleClass("/about/partners")}>Partners</p>
+                      <p className={desktopDropdownDescriptionClass("/about/partners")}>Explore integrations and partner programs.</p>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-neutral-200 bg-white">
-          <nav className="mx-auto max-w-6xl px-4 py-4 space-y-2">
+      <div
+        aria-hidden={!mobileMenuOpen}
+        className={`md:hidden grid will-change-[grid-template-rows,opacity,transform] transition-[grid-template-rows,opacity,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileMenuOpen ? "grid-rows-[1fr] opacity-100 translate-y-0" : "pointer-events-none grid-rows-[0fr] opacity-0 -translate-y-2"
+        }`}
+      >
+        <div className="overflow-hidden border-t border-neutral-200 bg-white shadow-[0_16px_35px_-24px_rgba(0,0,0,0.35)]">
+        <nav
+          className={`mx-auto max-w-6xl space-y-2 px-4 py-4 transition-[opacity,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileMenuOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"
+          }`}
+        >
             <Link
               href="/"
               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
@@ -236,14 +339,96 @@ export default function SiteHeader() {
               <Home className="h-4 w-4" />
               Home
             </Link>
-            <Link
-              href="/about"
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Info className="h-4 w-4" />
-              About
-            </Link>
+            <div className="rounded-lg">
+              <button
+                onClick={() => setMobileSolutionOpen(!mobileSolutionOpen)}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-neutral-600 transition-all duration-200 hover:bg-neutral-50 hover:text-blue-600 active:scale-[0.99]"
+              >
+                <Puzzle className="h-4 w-4" />
+                <span>Solutions</span>
+                <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${mobileSolutionOpen ? "rotate-180" : ""}`} />
+              </button>
+              <div
+                className={`grid transition-[grid-template-rows,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileSolutionOpen ? "mt-1 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div
+                    className={`space-y-1 px-2 pb-2 transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      mobileSolutionOpen ? "translate-y-0" : "-translate-y-1"
+                    }`}
+                  >
+                  <Link
+                    href="/solution/feature-1"
+                    className={mobileDropdownItemClass("/solution/feature-1")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Feature One
+                  </Link>
+                  <Link
+                    href="/solution/feature-2"
+                    className={mobileDropdownItemClass("/solution/feature-2")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Feature Two
+                  </Link>
+                  <Link
+                    href="/solution/feature-3"
+                    className={mobileDropdownItemClass("/solution/feature-3")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Feature Three
+                  </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-lg">
+              <button
+                onClick={() => setMobileCompanyOpen(!mobileCompanyOpen)}
+                className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-neutral-600 transition-all duration-200 hover:bg-neutral-50 hover:text-blue-600 active:scale-[0.99]"
+              >
+                <Building2 className="h-4 w-4" />
+                <span>Company</span>
+                <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${mobileCompanyOpen ? "rotate-180" : ""}`} />
+              </button>
+              <div
+                className={`grid transition-[grid-template-rows,opacity,margin] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  mobileCompanyOpen ? "mt-1 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div
+                    className={`space-y-1 px-2 pb-2 transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      mobileCompanyOpen ? "translate-y-0" : "-translate-y-1"
+                    }`}
+                  >
+                  <Link
+                    href="/about"
+                    className={mobileDropdownItemClass("/about")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Story
+                  </Link>
+                  <Link
+                    href="/about/team"
+                    className={mobileDropdownItemClass("/about/team")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Team
+                  </Link>
+                  <Link
+                    href="/about/careers"
+                    className={mobileDropdownItemClass("/about/careers")}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Careers
+                  </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
             <Link
               href="/contact"
               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
@@ -261,14 +446,6 @@ export default function SiteHeader() {
                 >
                   <Package className="h-4 w-4" />
                   Orders & Account
-                </Link>
-                <Link
-                  href="/checkout"
-                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-600 hover:text-black hover:bg-neutral-50 rounded-lg transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  Checkout
                 </Link>
                 {isAdmin && (
                   <Link
@@ -291,9 +468,6 @@ export default function SiteHeader() {
                   <LogOut className="h-4 w-4" />
                   Logout
                 </button>
-                <div className="px-4 py-2 text-xs text-neutral-500">
-                  Hi, {user.name ?? user.email ?? "shopper"}
-                </div>
               </>
             ) : (
               <Link
@@ -305,10 +479,9 @@ export default function SiteHeader() {
                 Login / Register
               </Link>
             )}
-          </nav>
+        </nav>
         </div>
-      )}
+      </div>
     </header>
   );
 }
-

@@ -2,59 +2,59 @@ import Image from "next/image";
 import { Award, Leaf, Globe, Factory, Users, Target } from "lucide-react";
 
 export const metadata = {
-  title: "About | Horizon Technology Group",
+  title: "About | Geosup",
   description:
-    "Learn about Horizon Technology Group - Leading manufacturer of energy-saving glass, healthy board products, and premium architectural glass solutions.",
+    "Learn about Geosup – a research and technology company specializing in geospatial solutions, advanced mapping technologies, and innovative engineering services.",
 };
 
 const pillars = [
   {
     icon: Factory,
-    title: "Advanced Manufacturing",
-    body: "State-of-the-art production facilities with ISO-certified quality control systems. Precision manufacturing for energy-saving glass and healthy board products.",
+    title: "Build Trust",
+    body: "Foster trust by demonstrating accountability and integrity in every interaction with customers, partners, and team members. Communicate with clarity, honor your commitments, support one another, listen actively, speak transparently, and consistently treat others with respect.",
     color: "blue",
   },
   {
     icon: Award,
-    title: "Premium Quality",
-    body: "Rigorous quality standards ensuring superior performance, durability, and environmental compliance across all product lines.",
+    title: "Always be Growing",
+    body: "We continuously challenge ourselves to improve, embrace experimentation, and actively seek meaningful, actionable feedback. We listen, learn from setbacks, and demonstrate resilience in the face of challenges. We remain open to new ideas, take thoughtful risks, and evaluate our actions with balance, honesty, and accountability.",
     color: "emerald",
   },
   {
     icon: Leaf,
-    title: "Sustainability Focus",
-    body: "Eco-friendly production processes with emphasis on energy efficiency, waste reduction, and sustainable material sourcing.",
+    title: "Be Bold",
+    body: "We think boldly and act with vision. We challenge conventional thinking and continuously reimagine how to shape the future. We innovate with confidence, anticipate what lies ahead, remove obstacles, and step into unfamiliar territory with courage and purpose.",
     color: "green",
   },
   {
     icon: Globe,
-    title: "Global Presence",
-    body: "Serving customers worldwide with reliable logistics, technical support, and after-sales service across multiple regions.",
+    title: "Be Curious",
+    body: "We are driven by curiosity. It inspires us to explore deeply, challenge assumptions, innovate continuously, and discover better solutions. We never stop learning and consistently seek new knowledge to improve ourselves and the impact we create.",
     color: "purple",
   },
   {
     icon: Users,
     title: "Expert Team",
-    body: "Dedicated professionals with extensive experience in glass technology, product development, and customer service.",
+    body: "Our strength lies in a team of highly skilled professionals who bring deep technical expertise and practical experience to every project. We invest in talent, foster continuous learning, and encourage collaboration to deliver innovative and high-quality solutions. By combining academic insight with industry experience, our team turns complex challenges into impactful results.",
     color: "rose",
   },
   {
     icon: Target,
     title: "Innovation Driven",
-    body: "Continuous research and development to deliver cutting-edge solutions that meet evolving market demands and industry standards.",
+    body: "Innovation is at the core of everything we do. We continuously explore new ideas, leverage cutting-edge technologies, and develop creative solutions to solve complex challenges. By embracing change and forward-thinking approaches, we deliver impactful results that shape the future and drive meaningful progress.",
     color: "orange",
   },
 ];
 
 const capabilities = [
-  "Energy-Saving Glass Manufacturing",
-  "Healthy Board Products",
-  "Tempered Safety Glass",
-  "Laminated Glass Solutions",
-  "Low-E Coated Glass",
-  "Custom Architectural Glass",
-  "CNC Edge Finishing",
-  "IGU Assembly",
+  "Vision Base Navigation",
+  "Traffic Monitoring",
+  " Aerial & 3D City Mapping",
+  "Cultural Heritage",
+  "Mine Mapping",
+  "Rescue Mission",
+  "GIS Surveying",
+  "Agriculture & Forestry",
 ];
 
 export default function AboutPage() {
@@ -66,35 +66,38 @@ export default function AboutPage() {
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div className="space-y-6">
               <p className="text-sm font-semibold uppercase tracking-[0.35em] text-blue-600">
-                About Horizon Technology Group
+                about Us
               </p>
               <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
-                Making Your Dreams Come True with{" "}
+                Exploring Knowledge{" "}
                 <span className="bg-gradient-to-r from-blue-600 to-emerald-600 bg-clip-text text-transparent">
-                  Innovative Glass Technology
+                   Shaping the Future
                 </span>
               </h1>
               <p className="text-lg text-neutral-600">
-                Horizon Technology Group is a leading manufacturer specializing in energy-saving glass, 
-                healthy board products, and premium architectural glass solutions. With cutting-edge 
-                technology and sustainable practices, we deliver exceptional quality products that 
-                meet the highest industry standards.
+                We’re a research-driven center working at the intersection of UAV technology and artificial intelligence.
+                Our work includes UAV system design, AI-powered aerial analytics, and applied research aimed at solving real-world problems.
               </p>
               <p className="text-lg text-neutral-600">
-                Our commitment to innovation, quality, and customer satisfaction has established us 
-                as a trusted partner for architects, builders, and manufacturers worldwide.
+                By combining engineering precision with scientific inquiry, we develop intelligent aerial systems for industries, infrastructure, and innovation
               </p>
             </div>
             <div className="relative">
-              <div className="overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
+              <div className="relative overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
                 <Image
-                  src="/jiamei rc/佳美科技集团介绍英文版）_page_02.png"
-                  alt="Horizon Technology Group - Company Overview"
+                  src="/uploads/co2.webp"
+                  alt="About"
                   width={600}
-                  height={400}
-                  className="h-full w-full object-cover"
+                  height={600}
+                  className="w-full h-full object-cover"
                   priority
+                  // style={{
+                  // WebkitMaskImage: "radial-gradient(circle, black 50%, transparent 51%)",
+                  // maskImage: "radial-gradient(circle, black 50%, transparent 51%)",
+                  //       }}
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+
               </div>
             </div>
           </div>
@@ -146,8 +149,7 @@ export default function AboutPage() {
               <div>
                 <h2 className="text-3xl font-bold">Our Capabilities</h2>
                 <p className="mt-4 text-lg text-neutral-600">
-                  Comprehensive manufacturing capabilities covering the entire spectrum of glass 
-                  products and solutions for modern architecture and construction.
+                  Our R&D company, based at the University of Tehran, delivers innovative geospatial solutions and advanced engineering services. We specialize in Software Development, Orthophoto, LiDAR, and Photogrammetry to turn research into practical applications.
                 </p>
               </div>
               <div>
@@ -170,11 +172,11 @@ export default function AboutPage() {
         <div className="mx-auto max-w-4xl px-6 text-center text-white">
           <h2 className="text-3xl font-bold sm:text-4xl">Our Mission</h2>
           <p className="mt-6 text-lg opacity-90">
-            To provide innovative, high-quality glass solutions that enhance architectural beauty, 
-            improve energy efficiency, and contribute to sustainable building practices worldwide.
+            To provide innovative geospatial solutions that enhance decision-making, improve operational efficiency, 
+            and support sustainable development across industries through advanced mapping and spatial technologies.
           </p>
           <p className="mt-4 text-xl font-semibold">
-            Horizon — <span className="italic">Make Your Dream</span>
+            Geosup — <span className="italic">Navigate the Future</span>
           </p>
         </div>
       </section>

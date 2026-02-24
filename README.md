@@ -22,14 +22,6 @@ SMTP_USER="your-mailtrap-username"
 SMTP_PASS="your-mailtrap-password"
 EMAIL_FROM="Jiamei Glass <no-reply@jiameiglass.com>"
 
-# Stripe (get from https://dashboard.stripe.com/test/apikeys)
-STRIPE_SECRET_KEY="sk_test_..."
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_..."
-
-# PayPal (get from https://developer.paypal.com/dashboard/applications/sandbox)
-PAYPAL_CLIENT_ID="your-paypal-client-id"
-PAYPAL_CLIENT_SECRET="your-paypal-client-secret"
-NEXT_PUBLIC_PAYPAL_CLIENT_ID="your-paypal-client-id"
 ```
 
 2) Push schema and seed sample products:

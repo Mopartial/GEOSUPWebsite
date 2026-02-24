@@ -34,14 +34,14 @@ export default function ContactPage() {
               Contact Us
             </p>
             <h1 className="mt-3 text-4xl font-bold leading-tight sm:text-5xl">
-              Let&apos;s Make Your Project{" "}
+              Let&apos;s Make Your Project a{" "}
               <span className="bg-gradient-to-r from-blue-600 to-emerald-600 bg-clip-text text-transparent">
-                Come True
+                Reality
               </span>
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600">
-              Get in touch with our team for quotes, samples, technical support, and project consultation. 
-              We&apos;re here to help bring your vision to life.
+              Get in touch with our team for geospatial solutions and technical consultation.
+               We&apos;re here to transform ideas into practical, data-driven results.
             </p>
           </div>
         </div>
@@ -162,13 +162,13 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-neutral-900">Email</h3>
                     <a
-                      href="mailto:sales@jiameiglass.com"
+                      href="info@geosup.ir"
                       className="mt-1 block text-sm text-blue-600 hover:underline"
                     >
-                      sales@jiameiglass.com
+                      info@geosup.ir
                     </a>
                     <p className="mt-1 text-xs text-neutral-500">
-                      For sales inquiries and quotes
+                      to contact our team for inquiries
                     </p>
                   </div>
                 </div>
@@ -183,10 +183,10 @@ export default function ContactPage() {
                       href="tel:+1234567890"
                       className="mt-1 block text-sm text-emerald-600 hover:underline"
                     >
-                      +1 (234) 567-8900
+                      +98 (21) 88008837
                     </a>
                     <p className="mt-1 text-xs text-neutral-500">
-                      Monday - Friday, 9:00 AM - 6:00 PM
+                      Saturday - Thursday, 9:00 AM - 6:00 PM
                     </p>
                   </div>
                 </div>
@@ -198,12 +198,12 @@ export default function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-neutral-900">Address</h3>
                     <p className="mt-1 text-sm text-neutral-700">
-                      Horizon Technology Group<br />
-                      Industrial Zone<br />
-                      Shenzhen, China
+                      Engineering Collage<br />
+                      University of Tehran<br />
+                      North Kargar st,Tehran, Iran
                     </p>
                     <p className="mt-1 text-xs text-neutral-500">
-                      Manufacturing & Headquarters
+                      R&D Center
                     </p>
                   </div>
                 </div>
@@ -213,24 +213,24 @@ export default function ContactPage() {
                 <h3 className="font-semibold text-neutral-900">Business Hours</h3>
                 <div className="mt-3 space-y-2 text-sm text-neutral-600">
                   <div className="flex justify-between">
-                    <span>Monday - Friday</span>
+                    <span>Saturday - Wednesday</span>
                     <span className="font-medium">9:00 AM - 6:00 PM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Saturday</span>
+                    <span>Thursday</span>
                     <span className="font-medium">10:00 AM - 4:00 PM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Sunday</span>
+                    <span>Friday</span>
                     <span className="font-medium">Closed</span>
                   </div>
                 </div>
               </div>
 
               <div className="rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 p-6 text-white">
-                <p className="text-sm font-semibold">Horizon Technology Group</p>
+                <p className="text-sm font-semibold">Geosup</p>
                 <p className="mt-1 text-xs opacity-90 italic">
-                  Make Your Dream Come True
+                  Navigate the Future
                 </p>
               </div>
             </aside>

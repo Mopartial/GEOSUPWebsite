@@ -3,59 +3,86 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { formatPrice } from "@/lib/utils";
-import { useCart } from "@/lib/cart-context";
-import { ShoppingBag, ArrowRight, CheckCircle, Phone, Check, Award, Globe, Leaf } from "lucide-react";
-
-type User = {
-  id: string;
-  email: string | null;
-  name: string | null;
-} | null;
+import { ArrowLeft } from "lucide-react";
+import HeroSection from "@/components/HeroSection";
 
 type ProductCard = {
   id: string;
   name: string;
   description: string | null;
-  priceCents: number;
+  // priceCents: number;
   imageUrl: string | null;
 };
 
 const fallbackProducts: ProductCard[] = [
   {
     id: "demo-1",
-    name: "Energy-Saving Glass",
-    description: "Advanced low-E coated glass for superior thermal insulation and energy efficiency.",
-    priceCents: 45000,
-    imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_01.png",
+    name: "Video Stabilization",
+    description: "A system that removes camera shake to produce smooth and stable footage.",
+    // priceCents: 45000,
+    imageUrl: "/uploads/Stabilization.webp",
   },
   {
     id: "demo-2",
-    name: "Healthy Board Products",
-    description: "Premium health board materials with superior quality and environmental standards.",
-    priceCents: 35000,
-    imageUrl: "/jiamei rc/佳美健康板材产品手册2022_page_01.png",
+    name: "Drone Recognition",
+    description: "A YOLOv11-based system for fast and accurate drone detection and classification in visible images.",
+    // priceCents: 45000,
+    imageUrl: "/uploads/UAV.webp",
   },
   {
     id: "demo-3",
-    name: "Tempered Safety Glass",
-    description: "High-strength tempered glass perfect for architectural and safety applications.",
-    priceCents: 28000,
-    imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_02.png",
+    name: "Vision-Based Navigation",
+    description: "A vision-based navigation system for unmanned vehicles operating without GPS.",
+    // priceCents: 35000,
+    imageUrl: "/uploads/navigation.webp",
   },
   {
     id: "demo-4",
-    name: "Laminated Glass",
-    description: "Impact-resistant laminated glass for enhanced security and sound insulation.",
-    priceCents: 52000,
-    imageUrl: "/jiamei rc/佳美科技节能玻璃介绍_page_03.png",
+    name: "High-Precision GPS/PPK Module",
+    description: "A Raspberry Pi–based positioning system delivering centimeter-level accuracy for drone mapping and precise navigation.",
+    // priceCents: 28000,
+    imageUrl: "/uploads/PPK.webp",
+  },
+  {
+    id: "demo-5",
+    name: "Building Change Detection",
+    description: "An image-based method for detecting and quantifying structural changes over time.",
+    // priceCents: 52000,
+    imageUrl: "/uploads/Building.webp",
+  },
+  {
+    id: "demo-6",
+    name: "Intelligent Crack Detection",
+    description: "Deep learning–based system for automated road crack detection and maintenance.",
+    // priceCents: 52000,
+    imageUrl: "/uploads/Crack.webp",
   },
 ];
 
 export default function Home() {
   const [products, setProducts] = useState<ProductCard[]>([]);
-  const [user, setUser] = useState<User>(null);
-  const { addToCart, addingToCart } = useCart();
+  const sections = [
+    {
+      title: "Mine Mapping",
+      description: "GeoSUP provides enterprise-grade UAV surveying solutions for modern mining and quarry operations, combining high-resolution orthomosaics, centimeter-accurate digital surface models (DSM), and advanced volumetric analysis to convert terrain data into actionable intelligence. Through precise stockpile measurement and continuous site monitoring, we help operations reduce risk, optimize earthmoving, and improve cost efficiency.",
+      image: "/uploads/mine.webp",
+    },
+    {
+      title: "GIS Surveying",
+      description: "GeoSUP delivers advanced GIS surveying solutions using UAVs, LiDAR, and GPS technologies to capture high-precision spatial data, including locations, elevations, and terrain features. This data is processed and analyzed in GIS platforms to generate actionable maps, optimize resource management, and support informed environmental and infrastructure decisions.",
+      image: "/uploads/gis.webp",
+    },
+    {
+      title: "Aerial & 3D City Mapping",
+      description: "GeoSUP harnesses mapping drones to transform land surveying and construction workflows, saving time and costs compared to traditional methods. Our UAV solutions enable precise, safe, and timely data capture, automatically generating orthomosaics, 3D point clouds, digital surface models (DSMs), maps, and advanced analytics. Drone-collected data can be immediately used for measurements, volume calculations, stockpile assessments, emergency mapping, and high-altitude or corridor surveys.",
+      image: "/uploads/3D.webp",
+    },
+    {
+      title: "Agriculture & Forestry",
+      description: "GeoSUP provides real-time, reliable crop monitoring solutions, enabling agricultural and forestry professionals to make informed decisions based on actual field conditions. Our drones, equipped with advanced sensors, cover thousands of hectares in a single flight and support the full data value chain—from aerial acquisition to tailored analysis. GeoSUP has already collaborated with key agro-industry players and research institutes, flying over forests, orchards, row crops, and vegetables worldwide to deliver actionable insights.",
+      image: "/uploads/Agriculture.webp",
+    },
+  ];
 
   useEffect(() => {
     // Load products
@@ -65,115 +92,56 @@ export default function Home() {
         setProducts(data.products?.length ? data.products : fallbackProducts);
       })
       .catch(() => setProducts(fallbackProducts));
-
-    // Load user
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => setUser(data.user))
-      .catch(() => setUser(null));
   }, []);
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-emerald-50">
-        <div className="mx-auto max-w-7xl px-6 py-16 lg:py-24">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700">
-                <p className="h-3 w-3" />
-                Horizon Technology Group
-              </div>
-              <h1 className="text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-                Advanced{" "}
-                <span className="bg-gradient-to-r from-blue-600 to-emerald-600 bg-clip-text text-transparent">
-                  Glass Technology
-                </span>{" "}
-                for Modern Architecture
-              </h1>
-              <p className="text-lg text-neutral-600 sm:text-xl">
-                Leading manufacturer of energy-saving glass, healthy board products, and premium architectural glass solutions. 
-                Making your dreams come true with innovative technology and sustainable practices.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link
-                  href="#products"
-                  className="flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  Browse Products
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={user ? "/account" : "/login"}
-                  className="flex items-center gap-2 rounded-full border-2 border-neutral-300 px-6 py-3 text-sm font-semibold text-neutral-800 transition hover:border-neutral-500"
-                >
-                  <CheckCircle className="h-4 w-4" />
-                  {user ? "My Account" : "Login / Register"}
-                </Link>
-                <Link
-                  href="/contact"
-                  className="flex items-center gap-2 rounded-full border-2 border-transparent px-6 py-3 text-sm font-semibold text-blue-700 underline-offset-4 hover:underline"
-                >
-                  <Phone className="h-4 w-4" />
-                  Contact Sales
-                </Link>
-              </div>
-              
-              {/* Features */}
-              <div className="grid gap-6 sm:grid-cols-3">
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-blue-100 p-2">
-                    <Award className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-900">Premium Quality</p>
-                    <p className="text-sm text-neutral-600">ISO-certified manufacturing</p>
+      <HeroSection />
+
+      {/* Enterprise Feature Blocks */}
+      <section className="bg-gradient-to-b from-neutral-100 to-neutral-50 py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="space-y-12 md:space-y-16 lg:space-y-20">
+            {sections.map((section, index) => (
+              <article
+                key={`placeholder-block-${index}`}
+                className={`flex flex-col items-center gap-8 lg:gap-12 ${
+                  index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
+                }`}
+              >
+                <div className="w-full md:w-1/2">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+                    {section.image ? (
+                      <Image
+                        src={section.image}
+                        alt={section.title}
+                        width={1200}
+                        height={900}
+                        className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-neutral-200/60" />
+                    )}
                   </div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-emerald-100 p-2">
-                    <Leaf className="h-5 w-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-900">Eco-Friendly</p>
-                    <p className="text-sm text-neutral-600">Sustainable production</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-purple-100 p-2">
-                    <Globe className="h-5 w-5 text-purple-600" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-900">Global Reach</p>
-                    <p className="text-sm text-neutral-600">Worldwide delivery</p>
+
+                <div className="w-full md:w-1/2">
+                  <div className="space-y-6">
+                    <h3 className="text-2xl font-semibold text-neutral-900">{section.title}</h3>
+                    <p className="text-justify text-base leading-relaxed text-neutral-600">
+                      {section.description}
+                    </p>
+                    <Link
+                      href="/learn-more"
+                      className="group inline-flex items-center gap-2 rounded-full border-2 border-blue-600 bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.02] hover:bg-white hover:text-blue-600 active:scale-[0.98]"
+                    >
+                      <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                      Learn More
+                    </Link>
                   </div>
                 </div>
-              </div>
-            </div>
-            
-            <div className="relative">
-              <div className="relative overflow-hidden rounded-3xl border-4 border-white shadow-2xl">
-                <Image
-                  src="/jiamei rc/佳美健康板材产品手册2022_page_04.png"
-                  alt="Horizon Technology Group - Advanced Glass Solutions"
-                  width={600}
-                  height={600}
-                  className="h-full w-full object-cover"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-              </div>
-              {products.length > 0 && (
-                <div className="absolute -bottom-6 -right-6 rounded-2xl border-2 border-white bg-white p-4 shadow-xl">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                    Featured Product
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-neutral-900">{products[0].name}</p>
-                  <p className="text-xs text-neutral-600">{formatPrice(products[0].priceCents)}</p>
-                </div>
-              )}
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -183,11 +151,11 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">
-              Our Products
+              New Research
             </p>
-            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Premium Glass Solutions</h2>
+            {/* <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Our Article</h2> */}
             <p className="mx-auto mt-4 max-w-2xl text-neutral-600">
-              Discover our comprehensive range of energy-saving glass, healthy board products, and architectural glass solutions.
+              Explore our latest scientific publications and technical advancements in geospatial intelligence, UAV innovation, advanced mapping, and AI-driven spatial analytics.
             </p>
           </div>
 
@@ -195,7 +163,7 @@ export default function Home() {
             {products.map((product) => (
               <article
                 key={product.id}
-                className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-2 hover:shadow-xl"
+                className="group rounded-2xl border border-neutral-400 bg-white p-6 shadow-sm transition-all hover:-translate-y-2 hover:shadow-xl"
               >
                 <div className="aspect-square w-full overflow-hidden rounded-xl bg-neutral-100">
                   {product.imageUrl ? (
@@ -218,9 +186,9 @@ export default function Home() {
                   <p className="text-sm text-neutral-600 line-clamp-2">{product.description}</p>
                   <div className="flex items-center justify-between pt-4">
                     <span className="text-xl font-bold text-blue-600">
-                      {formatPrice(product.priceCents)}
+                      {/* {formatPrice(product.priceCents)} */}
                     </span>
-                    <button
+                    {/* <button
                       onClick={() => addToCart(product)}
                       disabled={addingToCart.has(product.id)}
                       className={`rounded-full border-2 px-4 py-2 text-xs font-semibold transition ${
@@ -240,7 +208,7 @@ export default function Home() {
                           Add to Cart
                         </span>
                       )}
-                    </button>
+                    </button> */}
                   </div>
                 </div>
               </article>
@@ -249,7 +217,7 @@ export default function Home() {
 
           {products.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-neutral-600">Loading products...</p>
+              <p className="text-neutral-600">Loading ...</p>
             </div>
           )}
         </div>
@@ -258,9 +226,9 @@ export default function Home() {
       {/* CTA Section */}
       <section className="bg-gradient-to-r from-blue-600 to-emerald-600 py-16">
         <div className="mx-auto max-w-4xl px-6 text-center text-white">
-          <h2 className="text-3xl font-bold sm:text-4xl">Ready to Start Your Project?</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">Exploring Knowledge, Shaping the Future</h2>
           <p className="mt-4 text-lg opacity-90">
-            Contact our sales team for custom quotes, samples, and expert consultation.
+            We advance research that bridges science and technology, turning ideas into discoveries that impact society and industry.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link

@@ -54,12 +54,12 @@ export default function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-lg">
         <div className="mb-6 space-y-2 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-500">
-            Horizon Shop
+            Geosup
           </p>
           <h1 className="text-2xl font-semibold text-neutral-900">{heading}</h1>
           <p className="text-sm text-neutral-600">
             {mode === "login"
-              ? "Sign in to manage your orders and checkout faster."
+              ? "Sign in to manage projects and collaborate with our team."
               : "Create an account to start shopping and track your orders."}
           </p>
         </div>
